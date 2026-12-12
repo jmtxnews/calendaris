@@ -146,9 +146,9 @@ function draw(ctx,W,H,m,hits){
     ctx.textAlign="left";ctx.fillStyle=c||"#1c2733";ctx.font=`${i%7===6?700:400} ${3*k}px "${S.font}",serif`;ctx.fillText(d,x+1.2*k,y+3.6*k);
     if(ev.length){
       ctx.font=`400 ${1.8*k}px "Source Sans 3",sans-serif`;
-      let t=ev[0].text+(ev.length>1?" +":"");const max=cw-2.4*k;
-      while(ctx.measureText(t).width>max&&t.length>2)t=t.slice(0,-2)+"…";
-      ctx.fillText(t,x+1.2*k,y+ch-.9*k);
+      let tx=ev[0].text+(ev.length>1?" +":"");const max=cw-2.4*k;
+      while(ctx.measureText(tx).width>max&&tx.length>2)tx=tx.slice(0,-2)+"…";
+      ctx.fillText(tx,x+1.2*k,y+ch-.9*k);
     }
     if(hits)hits.cells.push({x,y,w:cw,h:ch,d});
   }
@@ -160,7 +160,7 @@ const fonts=()=>Promise.all([`700 20px "${S.font}"`,`400 20px "${S.font}"`,`400 
 function paint(){const[mw,mh]=CONFIG.sizes[S.size];cv.width=900;cv.height=Math.round(900*mh/mw);cv.style.width=`min(100%,560px,${(80*mw/mh).toFixed(1)}vh)`;hits={cells:[]};draw(cx,cv.width,cv.height,S.month,hits)}
 async function render(){await fonts();paint();const p=S.photos[S.month];$("zoom").value=p?p.zoom:1;$("zoom").disabled=!p}
 
-function buildTabs(){const t=$("tabs");t.innerHTML="";t("months").forEach((n,i)=>{const b=document.createElement("button");b.type="button";b.textContent=n.slice(0,3);b.title=n;b.setAttribute("aria-pressed",i===S.month);b.onclick=()=>{S.month=i;buildTabs();render()};t.appendChild(b)})}
+function buildTabs(){const bar=$("tabs");bar.innerHTML="";t("months").forEach((n,i)=>{const b=document.createElement("button");b.type="button";b.textContent=n.slice(0,3);b.title=n;b.setAttribute("aria-pressed",i===S.month);b.onclick=()=>{S.month=i;buildTabs();render()};bar.appendChild(b)})}
 
 /* arrossegar la foto / clicar un dia */
 let drag=null;const inBox=(b,x,y)=>b&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h;
