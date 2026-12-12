@@ -39,9 +39,12 @@ button.alt{background:#fff;color:var(--ink);border:1px solid var(--line);font-we
 .bar{display:flex;gap:8px;justify-content:center;margin:12px 0}
 .bar a{display:none;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);text-decoration:none}
 @media(max-width:800px){.bar a{display:inline-block}}
-#days{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px;max-height:200px;overflow:auto}
-#days li{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.9rem;padding:4px 6px;border-left:4px solid var(--c);background:#f5f7f8}
-#days button{padding:2px 8px;background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:400}
+#days,#photos{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px;max-height:200px;overflow:auto}
+#days li,#photos li{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.9rem;padding:4px 6px;border-left:4px solid var(--c,var(--accent));background:#f5f7f8}
+#days button,#photos .alt{padding:2px 8px;background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:400}
+.pick{display:flex;gap:8px;align-items:center;flex:1;min-width:0;padding:0;border:0;background:none;color:var(--ink);font-weight:400;text-align:left}
+.pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick canvas{border-radius:3px;flex:none}
 #status{min-height:1.4em;font-size:.9rem}
 </style>
 </head>
@@ -65,6 +68,7 @@ button.alt{background:#fff;color:var(--ink);border:1px solid var(--line);font-we
     <p class="hint" data-i18n="photosHint"></p>
     <label><span data-i18n="zoom"></span><input type="range" id="zoom" min="1" max="3" step="0.01" value="1"></label>
     <label><span data-i18n="one"></span><input type="file" id="one" accept="image/*"></label>
+    <ul id="photos"></ul>
   </fieldset>
   <fieldset><legend data-i18n="days"></legend>
     <p class="hint" data-i18n="daysHint"></p>
@@ -188,15 +192,30 @@ const frameTxt=()=>{const on=cv.classList.contains("framing");$("frame").textCon
 $("frame").onclick=()=>{cv.classList.toggle("framing");frameTxt()};
 
 /* === FOTOS === */
-async function loadPhoto(f){return{img:await createImageBitmap(f),zoom:1,px:.5,py:.5}}
+async function loadPhoto(f){return{img:await createImageBitmap(f),name:f.name,zoom:1,px:.5,py:.5}}
+function listPhotos(){
+  const ul=$("photos");ul.innerHTML="";
+  S.photos.forEach((p,i)=>{
+    if(!p)return;
+    const li=document.createElement("li"),pick=document.createElement("button"),th=document.createElement("canvas"),tx=document.createElement("span"),del=document.createElement("button");
+    th.width=th.height=44;const g=th.getContext("2d"),sc=Math.max(44/p.img.width,44/p.img.height);
+    g.drawImage(p.img,(44-p.img.width*sc)/2,(44-p.img.height*sc)/2,p.img.width*sc,p.img.height*sc);
+    tx.textContent=`${t("months")[i]}: ${p.name}`;
+    pick.type="button";pick.className="pick";pick.append(th,tx);
+    pick.onclick=()=>{S.month=i;buildTabs();render()};
+    del.type="button";del.className="alt";del.textContent=t("del");del.setAttribute("aria-label",`${t("del")} ${t("months")[i]}`);
+    del.onclick=()=>{S.photos[i]=null;listPhotos();render()};
+    li.append(pick,del);ul.appendChild(li);
+  });
+}
 $("files").onchange=async e=>{
   const fl=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0,12);
   let ok=0;
   for(let i=0;i<fl.length;i++){try{S.photos[i]=await loadPhoto(fl[i]);ok++}catch(err){status(t("readErr",fl[i].name))}}
   if(ok)status(t("loaded",ok));
-  render();
+  e.target.value="";listPhotos();render();
 };
-$("one").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{S.photos[S.month]=await loadPhoto(f);render()}catch(err){status(t("readErr1"))}};
+$("one").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{S.photos[S.month]=await loadPhoto(f);listPhotos();render()}catch(err){status(t("readErr1"))}e.target.value=""};
 $("zoom").oninput=e=>{const p=S.photos[S.month];if(p){p.zoom=+e.target.value;paint()}};
 
 /* === DIES MARCATS === */
@@ -262,7 +281,7 @@ function applyLang(){
   const sel=$("dType").value;
   $("dType").innerHTML=Object.keys(CONFIG.types).map(k=>`<option value="${k}">${t("types")[k]}</option>`).join("");
   if(sel)$("dType").value=sel;
-  frameTxt();buildTabs();listDays();render();
+  frameTxt();buildTabs();listDays();listPhotos();render();
 }
 $("lang").onchange=e=>{S.lang=e.target.value;save();applyLang()};
 applyLang();
