@@ -385,6 +385,7 @@ $("dText").oninput=updTextInfo;
 fetch(SITE.base+"festius.json").then(r=>r.ok?r.json():Promise.reject()).then(d=>{FEST=d;$("hReg").innerHTML=Object.entries(d.regions).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");if(!d.regions[S.reg])S.reg=Object.keys(d.regions)[0];$("hReg").value=S.reg;holInfo();paint()}).catch(()=>{FEST=false;holInfo()});
 tint();applyLang();
 </script>
+<script src="../shared/home.js"></script>
 <script src="../shared/consent.js"></script>
 </body>
 </html>
