@@ -1,0 +1,390 @@
+
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendari de sobretaula amb les teues fotos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;700&family=Lora:wght@400;700&family=Montserrat:wght@400;700&family=Josefin+Sans:wght@400;700&family=Caveat:wght@400;700&family=Source+Sans+3:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="../shared/app.css">
+</head>
+<body>
+<header><div class="brand"><img id="logo" alt="" hidden><h1 data-i18n="title"></h1></div>
+  <div class="hdr"><div id="ui" class="flags" role="group" data-aria="uiLang"></div>
+  <button id="helpBtn" type="button" class="alt" data-i18n="helpBtn"></button></div>
+</header>
+<main>
+<div class="panel" id="panel">
+  <fieldset><legend data-i18n="calendar"></legend>
+    <div class="row">
+      <label><span data-i18n="year"></span><input type="number" id="year" min="2000" max="2100"></label>
+      <label><span data-i18n="size"></span><select id="fmt"><option value="20x20">20 × 20 cm</option><option value="23x10">23 × 10 cm</option></select></label>
+    </div>
+    <div class="row">
+      <label><span data-i18n="font"></span><select id="font"></select></label>
+      <label><span data-i18n="color"></span><input type="color" id="color"></label>
+    </div>
+    <label><span data-i18n="lang"></span><select id="lang"><option value="ca">Català</option><option value="es">Castellano</option><option value="en">English</option></select></label>
+    <p class="hint" data-i18n="fmtHint"></p>
+  </fieldset>
+  <fieldset><legend data-i18n="coverTitle"></legend>
+    <label><span data-i18n="coverText"></span><input type="text" id="cTitle" maxlength="40"></label>
+    <label><span data-i18n="coverSub"></span><input type="text" id="cSub" maxlength="60" data-ph="coverSubPh"></label>
+    <p class="hint" data-i18n="coverHint"></p>
+  </fieldset>
+  <fieldset><legend data-i18n="photos"></legend>
+    <label><span data-i18n="upload"></span><input type="file" id="files" accept="image/*" multiple></label>
+    <p class="hint" data-i18n="photosHint"></p>
+    <label><span data-i18n="zoom"></span><input type="range" id="zoom" min="1" max="3" step="0.01" value="1"></label>
+    <label><span data-i18n="one"></span><input type="file" id="one" accept="image/*"></label>
+    <ul id="photos"></ul>
+  </fieldset>
+  <fieldset><legend data-i18n="holTitle"></legend>
+    <label class="inline"><input type="checkbox" id="hOn"><span data-i18n="holOn"></span></label>
+    <label><span data-i18n="holRegion"></span><select id="hReg"></select></label>
+    <p class="hint" id="hMsg"></p>
+  </fieldset>
+  <fieldset><legend data-i18n="days"></legend>
+    <p class="hint" data-i18n="daysHint"></p>
+    <div class="row">
+      <label><span data-i18n="date"></span><input type="date" id="dDate"></label>
+      <label><span data-i18n="type"></span><select id="dType"></select></label>
+    </div>
+    <label><span data-i18n="text"></span><input type="text" id="dText" maxlength="40" data-ph="ph"></label>
+    <p class="hint" id="dInfo"></p>
+    <label class="inline"><input type="checkbox" id="dYearly" checked><span data-i18n="yearly"></span></label>
+    <button id="dAdd" type="button" data-i18n="add"></button>
+    <ul id="days"></ul>
+    <div class="row">
+      <button class="alt" id="exp" type="button" data-i18n="exp"></button>
+      <label class="alt" style="margin:0"><span class="hint" style="margin:0" data-i18n="imp"></span><input type="file" id="imp" accept=".json"></label>
+    </div>
+  </fieldset>
+  <fieldset><legend data-i18n="final"></legend>
+    <div class="row">
+      <button id="pdf" type="button" data-i18n="pdf"></button>
+      <button id="mail" type="button" class="alt" data-i18n="mail"></button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+  </fieldset>
+</div>
+
+<div class="stage">
+  <div class="tabs" id="tabs"></div>
+  <canvas id="cv"></canvas>
+  <div class="bar"><button id="frame" type="button" class="alt"></button><a href="#panel" data-i18n="goOptions"></a></div>
+</div>
+</main>
+<footer><p id="credit"></p>
+<p class="links"><a id="lic" target="_blank" rel="noopener"></a><a id="issues" target="_blank" rel="noopener"></a><span id="contact"><button id="contactBtn" type="button" class="linkbtn"></button></span></p><p><span data-i18n="libs"></span> <a href="https://github.com/parallax/jsPDF" target="_blank" rel="noopener">jsPDF</a>, <a href="https://fonts.google.com" target="_blank" rel="noopener">Google Fonts</a></p>
+<a href="../legal.html#avis-legal">Avís legal</a> ·
+<a href="../legal.html#privacitat">Privacitat</a> ·
+<a href="../legal.html#cookies">Cookies</a> ·
+<a href="#" onclick="reopenCookies(); return false;">Configurar cookies</a>
+</footer>
+<dialog id="help" aria-labelledby="helpTitle"><h2 id="helpTitle" data-i18n="helpTitle"></h2><ol id="helpList"></ol><button id="helpClose" type="button" data-i18n="close"></button></dialog>
+<script src="../shared/site.js"></script>
+<script src="../shared/i18n.js"></script>
+<script src="../shared/flags.js"></script>
+<script src="textos.js"></script>
+<script>
+/* === CONFIGURACIÓ: edita ací sense tocar el motor === */
+const CONFIG={
+  ...SITE,
+  fonts:["Fraunces","Lora","Montserrat","Josefin Sans","Caveat"],
+  bindingTop:10,   // mm lliures a dalt de cada fulla per a l'enquadernació (fix)
+  side:8,          // marge lateral en mm
+  bottom:6,        // marge inferior en mm
+  dpi:300,
+  /* w i h: fulla completa en mm; k: mida base de la lletra en mm; layout: "stack" (foto damunt) o "side" (foto a l'esquerra);
+     maxText: màxim de caràcters d'un dia marcat; coverMm: alçada màxima del títol de la portada */
+  formats:{
+    "20x20":{w:200,h:200,k:1.5,layout:"stack",photoH:92,maxText:32,coverMm:70},
+    "23x10":{w:230,h:100,k:1.25,layout:"side",photoW:92,maxText:20,coverMm:42}
+  },
+  types:{festa:{color:"#c0392b"},aniversari:{color:"#7b4fa3"},local:{color:"#b9770e"}}
+};
+const t=(k,...a)=>{const v=T[S.ui][k];return typeof v==="function"?v(...a):v};
+const tc=k=>T[S.lang][k];
+const $=id=>document.getElementById(id);
+const now=new Date();
+const S={year:now.getMonth()>=8?now.getFullYear()+1:now.getFullYear(),fmt:"20x20",font:"Fraunces",color:"#2f6f6a",lang:"ca",ui:"ca",hol:false,reg:"VC",days:[],cover:{title:null,sub:""},page:0,photos:Array(12).fill(null)};
+const KEY="calendari-sobretaula",SAVED=["year","fmt","font","color","lang","ui","hol","reg","days","cover"];
+try{const sv=JSON.parse(localStorage.getItem(KEY)||"{}");SAVED.forEach(k=>{if(k in sv)S[k]=sv[k]})}catch(e){}
+try{const u=localStorage.getItem("ui_lang");if(u)S.ui=u}catch(e){}
+if(!T[S.lang])S.lang="ca";if(!T[S.ui])S.ui="ca";if(!CONFIG.formats[S.fmt])S.fmt="20x20";
+if(!S.cover||typeof S.cover!=="object")S.cover={title:null,sub:""};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(SAVED.map(k=>[k,S[k]]))))}catch(e){}};
+const status=t=>$("status").textContent=t;
+const pad=n=>String(n).padStart(2,"0");
+const FMT=()=>CONFIG.formats[S.fmt],maxText=()=>FMT().maxText;
+let FEST=null;   // dades de festius.json (null = encara no carregat, false = error)
+
+/* === GEOMETRIA (en mm) === */
+function geo(F){
+  const s=CONFIG.side,top=CONFIG.bindingTop+4;
+  if(F.layout==="side"){const gx=s+F.photoW+s;return{ph:{x:s,y:top,w:F.photoW,h:F.h-top-CONFIG.bottom},gx,gw:F.w-gx-s,ty:top+7*F.k}}
+  return{ph:{x:s,y:top,w:F.w-2*s,h:F.photoH},gx:s,gw:F.w-2*s,ty:top+F.photoH+9*F.k}
+}
+const fmtPx=f=>{const G=geo(CONFIG.formats[f]),px=v=>Math.round(v/25.4*CONFIG.dpi);return`${px(G.ph.w)} × ${px(G.ph.h)} px`};
+function fillHelp(){
+  const ul=$("helpList");ul.innerHTML="";
+  t("help").forEach(x=>{const li=document.createElement("li");li.textContent=x.replace("{P23}",fmtPx("23x10")).replace("{P20}",fmtPx("20x20"));ul.appendChild(li)});
+}
+function fit(p,bw,bh){const s=Math.max(bw/p.img.width,bh/p.img.height)*p.zoom;return{dw:p.img.width*s,dh:p.img.height*s}}
+function eventsFor(m,d){return S.days.filter(e=>{const[y,mo,da]=e.date.split("-").map(Number);return mo-1===m&&da===d&&(e.yearly||y===S.year)})}
+function isHol(m,d){if(!S.hol||!FEST)return false;const l=(FEST.years[S.year]||{})[S.reg];return !!l&&l.some(h=>h[0]===pad(m+1)+"-"+pad(d))}
+/* text d'un dia marcat: màxim 2 línies, la lletra s'encongeix (de 1.8k a 1.15k); si encara no hi cap, es retalla amb punts suspensius */
+function cellText(ctx,text,k,maxW,avail){
+  const wrap=()=>{const out=[];let cur="";
+    for(const w of text.split(/\s+/)){
+      let q=w;
+      while(ctx.measureText(q).width>maxW&&q.length>1){let i=q.length-1;while(i>1&&ctx.measureText(q.slice(0,i)).width>maxW)i--;if(cur){out.push(cur);cur=""}out.push(q.slice(0,i));q=q.slice(i)}
+      if(!cur)cur=q;else if(ctx.measureText(cur+" "+q).width<=maxW)cur+=" "+q;else{out.push(cur);cur=q}
+    }
+    if(cur)out.push(cur);return out};
+  let sz=1.8,lines;
+  for(;;){
+    ctx.font=`400 ${sz*k}px "Source Sans 3",sans-serif`;lines=wrap();
+    const max=Math.max(1,Math.min(2,Math.floor(avail/(sz*k*1.1))));
+    if(lines.length<=max)return{lines,size:sz,cut:false};
+    if(sz<=1.16){lines=lines.slice(0,max);let l=lines[max-1];while(ctx.measureText(l+"…").width>maxW&&l.length>1)l=l.slice(0,-1);lines[max-1]=l+"…";return{lines,size:sz,cut:true}}
+    sz-=.05;
+  }
+}
+function updTextInfo(){
+  const v=$("dText").value,el=$("dInfo");if(!hits.cw){el.textContent="";return}
+  const cut=!!v&&cellText(cx,v,hits.k,hits.cw-2.4*hits.k,hits.ch-3.7*hits.k).cut;
+  el.className="hint"+(cut?" warn":"");el.textContent=t("textCount",v.length,maxText())+(cut?" — "+t("textCut"):"");
+}
+function holInfo(){
+  let m=t("holNote");
+  if(S.hol){if(FEST===false)m=t("holFail");else if(FEST&&!(FEST.years[S.year]&&FEST.years[S.year][S.reg]))m=t("holNoYear",S.year)+" "+m}
+  $("hMsg").textContent=m;
+}
+
+/* === DIBUIX D'UNA FULLA (serveix per a la previsualització i per al PDF) === */
+function cover(ctx,W,H,u){
+  const F=FMT(),maxW=W-2*CONFIG.side*u,top=CONFIG.bindingTop*u,mid=top+(H-top)/2;
+  const title=((S.cover.title==null?"":S.cover.title).trim()||String(S.year)),sub=(S.cover.sub||"").trim();
+  let sz=F.coverMm*u;ctx.textAlign="center";ctx.fillStyle=S.color;
+  ctx.font=`700 ${sz}px "${S.font}",serif`;
+  while(ctx.measureText(title).width>maxW&&sz>4*u){sz*=.94;ctx.font=`700 ${sz}px "${S.font}",serif`}
+  const ty=mid+sz*(sub?-.02:.3);ctx.fillText(title,W/2,ty);
+  if(sub){
+    let ss=Math.max(3*u,Math.min(sz*.28,9*u));ctx.font=`400 ${ss}px "${S.font}",serif`;
+    while(ctx.measureText(sub).width>maxW&&ss>2*u){ss*=.94;ctx.font=`400 ${ss}px "${S.font}",serif`}
+    const ry=ty+sz*.2;ctx.strokeStyle=S.color;ctx.lineWidth=.8*u;ctx.beginPath();ctx.moveTo(W/2-15*u,ry);ctx.lineTo(W/2+15*u,ry);ctx.stroke();
+    ctx.fillStyle="#1c2733";ctx.fillText(sub,W/2,ry+ss*1.7);
+  }
+}
+function draw(ctx,W,H,pg,hits){
+  const F=FMT(),u=W/F.w,k=u*F.k,G=geo(F);
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
+  if(hits){   /* guia de l'enquadernació: només a la previsualització, no al PDF */
+    const b=CONFIG.bindingTop*u;ctx.fillStyle="#eef1f3";ctx.fillRect(0,0,W,b);
+    ctx.strokeStyle="#aab4bd";ctx.lineWidth=.3*u;ctx.setLineDash([3*u,2*u]);ctx.beginPath();ctx.moveTo(0,b);ctx.lineTo(W,b);ctx.stroke();ctx.setLineDash([]);
+  }
+  if(pg===0){cover(ctx,W,H,u);return}
+  const m=pg-1,p=S.photos[m],bx=G.ph.x*u,by=G.ph.y*u,bw=G.ph.w*u,bh=G.ph.h*u;
+  ctx.save();ctx.beginPath();ctx.rect(bx,by,bw,bh);ctx.clip();
+  if(p){const g=fit(p,bw,bh);ctx.drawImage(p.img,bx-(g.dw-bw)*p.px,by-(g.dh-bh)*p.py,g.dw,g.dh)}
+  else{ctx.fillStyle="#e3e8ec";ctx.fillRect(bx,by,bw,bh);ctx.fillStyle="#6b7885";ctx.font=`${3.2*k}px "Source Sans 3",sans-serif`;ctx.textAlign="center";ctx.fillText(tc("noPhoto"),bx+bw/2,by+bh/2)}
+  ctx.restore();
+  if(hits)hits.photo={x:bx,y:by,w:bw,h:bh};
+  const mg=G.gx*u,gw=G.gw*u,ty=G.ty*u;
+  ctx.fillStyle=S.color;ctx.textAlign="left";ctx.font=`700 ${8*k}px "${S.font}",serif`;ctx.fillText(tc("months")[m],mg,ty);
+  ctx.textAlign="right";ctx.font=`400 ${5*k}px "${S.font}",serif`;ctx.fillText(S.year,mg+gw,ty);
+  const cw=gw/7,hy=ty+4*k,gy=hy+5*k,ch=(H-CONFIG.bottom*u-gy)/6;
+  if(hits){hits.cw=cw;hits.ch=ch;hits.k=k}
+  ctx.textAlign="center";
+  tc("week").forEach((w,i)=>{ctx.font=`${i===6?700:400} ${2.6*k}px "${S.font}",serif`;ctx.fillText(w,mg+cw*(i+.5),hy+3.6*k)});
+  ctx.strokeStyle="#d5dbe0";ctx.lineWidth=.15*k;
+  for(let r=0;r<=6;r++){ctx.beginPath();ctx.moveTo(mg,gy+r*ch);ctx.lineTo(mg+gw,gy+r*ch);ctx.stroke()}
+  const first=(new Date(S.year,m,1).getDay()+6)%7,n=new Date(S.year,m+1,0).getDate();
+  for(let d=1;d<=n;d++){
+    const i=first+d-1,x=mg+(i%7)*cw,y=gy+Math.floor(i/7)*ch,ev=eventsFor(m,d),c=ev.length?CONFIG.types[ev[0].type].color:null;
+    if(c){ctx.fillStyle=c+"22";ctx.fillRect(x,y,cw,ch)}
+    ctx.textAlign="left";ctx.fillStyle=c||"#1c2733";ctx.font=`${i%7===6||isHol(m,d)?700:400} ${2.7*k}px "${S.font}",serif`;ctx.fillText(d,x+1.2*k,y+3.1*k);
+    if(ev.length){
+      const o=cellText(ctx,ev[0].text+(ev.length>1?" +":""),k,cw-2.4*k,ch-3.7*k);
+      ctx.font=`400 ${o.size*k}px "Source Sans 3",sans-serif`;ctx.textAlign="left";
+      o.lines.forEach((l,j)=>ctx.fillText(l,x+1.2*k,y+ch-.6*k-(o.lines.length-1-j)*o.size*k*1.1));
+    }
+    if(hits)hits.cells.push({x,y,w:cw,h:ch,d});
+  }
+}
+
+/* === PREVISUALITZACIÓ === */
+const cv=$("cv"),cx=cv.getContext("2d");let hits={cells:[]};
+const fonts=()=>Promise.all([`700 20px "${S.font}"`,`400 20px "${S.font}"`,`400 20px "Source Sans 3"`].map(f=>document.fonts.load(f)));
+function paint(){const F=FMT(),wide=F.w>F.h;cv.width=wide?1200:900;cv.height=Math.round(cv.width*F.h/F.w);cv.style.width=`min(100%,${wide?760:560}px,${(80*F.w/F.h).toFixed(1)}vh)`;hits={cells:[]};draw(cx,cv.width,cv.height,S.page,hits);updTextInfo()}
+async function render(){await fonts();paint();const p=S.photos[S.page-1];$("zoom").value=p?p.zoom:1;$("zoom").disabled=!p}
+function buildTabs(){const bar=$("tabs");bar.innerHTML="";[t("cover"),...t("months")].forEach((n,i)=>{const b=document.createElement("button");b.type="button";b.textContent=i?n.slice(0,3):n;b.title=n;b.setAttribute("aria-pressed",i===S.page);b.onclick=()=>{S.page=i;buildTabs();render()};bar.appendChild(b)})}
+
+/* arrossegar la foto / clicar un dia */
+let drag=null;const inBox=(b,x,y)=>b&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h;
+const pos=e=>{const r=cv.getBoundingClientRect(),s=cv.width/r.width;return[(e.clientX-r.left)*s,(e.clientY-r.top)*s]};
+cv.addEventListener("pointerdown",e=>{const[x,y]=pos(e);drag={x,y,lx:x,ly:y,moved:0};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{
+  if(!drag)return;const[x,y]=pos(e),p=S.photos[S.page-1];
+  drag.moved+=Math.abs(x-drag.lx)+Math.abs(y-drag.ly);
+  if(p&&inBox(hits.photo,drag.x,drag.y)){
+    const b=hits.photo,g=fit(p,b.w,b.h);
+    if(g.dw>b.w)p.px=Math.min(1,Math.max(0,p.px-(x-drag.lx)/(g.dw-b.w)));
+    if(g.dh>b.h)p.py=Math.min(1,Math.max(0,p.py-(y-drag.ly)/(g.dh-b.h)));
+    paint();
+  }
+  drag.lx=x;drag.ly=y;
+});
+cv.addEventListener("pointerup",()=>{
+  if(drag&&drag.moved<6){const c=hits.cells.find(c=>inBox(c,drag.x,drag.y));
+    if(c){$("dDate").value=`${S.year}-${pad(S.page)}-${pad(c.d)}`;$("dText").focus()}}
+  drag=null;
+});
+cv.addEventListener("pointercancel",()=>{drag=null});
+const frameTxt=()=>{const on=cv.classList.contains("framing");$("frame").textContent=t(on?"frameOn":"frameOff");$("frame").setAttribute("aria-pressed",on)};
+$("frame").onclick=()=>{cv.classList.toggle("framing");frameTxt()};
+
+/* === FOTOS === */
+async function loadPhoto(f){return{img:await createImageBitmap(f),name:f.name,zoom:1,px:.5,py:.5}}
+function listPhotos(){
+  const ul=$("photos");ul.innerHTML="";
+  S.photos.forEach((p,i)=>{
+    if(!p)return;
+    const li=document.createElement("li"),pick=document.createElement("button"),th=document.createElement("canvas"),tx=document.createElement("span"),del=document.createElement("button");
+    th.width=th.height=44;const g=th.getContext("2d"),sc=Math.max(44/p.img.width,44/p.img.height);
+    g.drawImage(p.img,(44-p.img.width*sc)/2,(44-p.img.height*sc)/2,p.img.width*sc,p.img.height*sc);
+    tx.textContent=`${t("months")[i]}: ${p.name}`;
+    pick.type="button";pick.className="pick";pick.append(th,tx);
+    pick.onclick=()=>{S.page=i+1;buildTabs();render()};
+    del.type="button";del.className="alt";del.textContent=t("del");del.setAttribute("aria-label",`${t("del")} ${t("months")[i]}`);
+    del.onclick=()=>{S.photos[i]=null;listPhotos();render()};
+    li.append(pick,del);ul.appendChild(li);
+  });
+}
+$("files").onchange=async e=>{
+  const fl=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0,12);
+  let ok=0;
+  for(let i=0;i<fl.length;i++){try{S.photos[i]=await loadPhoto(fl[i]);ok++}catch(err){status(t("readErr",fl[i].name))}}
+  if(ok)status(t("loaded",ok));
+  e.target.value="";listPhotos();render();
+};
+$("one").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(S.page<1){status(t("needMonth"));e.target.value="";return}try{S.photos[S.page-1]=await loadPhoto(f);listPhotos();render()}catch(err){status(t("readErr1"))}e.target.value=""};
+$("zoom").oninput=e=>{const p=S.photos[S.page-1];if(p){p.zoom=+e.target.value;paint()}};
+
+/* === DIES MARCATS === */
+function listDays(){
+  const ul=$("days");ul.innerHTML="";
+  [...S.days].sort((a,b)=>a.date.slice(5).localeCompare(b.date.slice(5))).forEach(ev=>{
+    const[y,mo,da]=ev.date.split("-"),li=document.createElement("li"),s=document.createElement("span"),b=document.createElement("button");
+    li.style.setProperty("--c",CONFIG.types[ev.type].color);
+    s.textContent=`${da}/${mo}${ev.yearly?"":"/"+y} · ${ev.text}`;
+    b.type="button";b.textContent=t("del");b.setAttribute("aria-label",`${t("del")} ${ev.text}`);
+    b.onclick=()=>{S.days=S.days.filter(x=>x!==ev);save();listDays();render()};
+    li.append(s,b);ul.appendChild(li);
+  });
+}
+$("dAdd").onclick=()=>{
+  const date=$("dDate").value,text=$("dText").value.trim();
+  if(!date||!text){status(t("needDT"));return}
+  S.days.push({date,text,type:$("dType").value,yearly:$("dYearly").checked});
+  $("dText").value="";status(t("added"));save();listDays();render();
+};
+$("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S.days,null,1)],{type:"application/json"}));a.download="dies-marcats.json";a.click()};
+$("imp").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d))throw 0;S.days=d.filter(x=>x.date&&x.text&&CONFIG.types[x.type]);save();listDays();render();status(t("impOk"))}catch(err){status(t("impBad"))}};
+
+/* === PDF I CORREU: 13 fulles (portada + 12 mesos) a la mida exacta del format === */
+async function makePdf(){
+  const F=FMT(),o=F.w>F.h?"landscape":"portrait",W=Math.round(F.w/25.4*CONFIG.dpi),H=Math.round(F.h/25.4*CONFIG.dpi);
+  const pdf=new window.jspdf.jsPDF({unit:"mm",format:[F.w,F.h],orientation:o});
+  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  await fonts();
+  for(let pg=0;pg<13;pg++){
+    status(t("prep",pg+1));await new Promise(r=>setTimeout(r,20));
+    draw(x,W,H,pg);if(pg)pdf.addPage([F.w,F.h],o);
+    pdf.addImage(c.toDataURL("image/jpeg",.92),"JPEG",0,0,F.w,F.h);
+  }
+  return pdf;
+}
+async function exportPdf(thenMail){
+  const missing=S.photos.map((p,i)=>p?null:t("months")[i]).filter(Boolean);
+  if(missing.length&&!confirm(t("missing",missing.join(", "))))return;
+  try{
+    const pdf=await makePdf();pdf.save(`calendari-sobretaula-${S.year}.pdf`);status(t("pdfDone"));
+    if(thenMail){
+      const body=t("body",S.year,S.fmt.replace("x","×"));
+      setTimeout(()=>{location.href=`mailto:${CONFIG.printerEmail}?subject=${encodeURIComponent(t("subject")+" "+S.year)}&body=${encodeURIComponent(body)}`},600);
+      status(t("mailOpen"));
+    }
+  }catch(err){status(t("pdfFail"))}
+}
+$("pdf").onclick=()=>exportPdf(false);
+$("mail").onclick=()=>exportPdf(true);
+
+/* === SELECTOR D'IDIOMA DE LA WEB (banderes: UI_LANGS i FLAGS venen de shared/flags.js) === */
+function buildFlags(){
+  const g=$("ui");g.innerHTML="";
+  Object.keys(UI_LANGS).forEach(k=>{
+    const b=document.createElement("button");
+    b.type="button";b.className="flag";b.dataset.lang=k;b.lang=k;
+    b.title=UI_LANGS[k];b.setAttribute("aria-label",UI_LANGS[k]);
+    b.innerHTML=FLAGS[k];
+    b.onclick=()=>{S.ui=k;try{localStorage.setItem("ui_lang",k)}catch(e){}save();applyLang()};
+    g.appendChild(b);
+  });
+}
+function markFlags(){document.querySelectorAll("#ui .flag").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===S.ui))}
+
+/* === ARRANC === */
+$("font").innerHTML=CONFIG.fonts.map(f=>`<option>${f}</option>`).join("");
+const coverTitleInput=()=>{$("cTitle").value=S.cover.title==null?S.year:S.cover.title};
+$("year").value=S.year;$("fmt").value=S.fmt;$("font").value=S.font;$("color").value=S.color;$("lang").value=S.lang;buildFlags();$("hOn").checked=!!S.hol;$("dText").maxLength=maxText();
+coverTitleInput();$("cSub").value=S.cover.sub||"";
+$("year").onchange=e=>{S.year=+e.target.value;if(S.cover.title==null)coverTitleInput();save();holInfo();render()};
+$("fmt").onchange=e=>{S.fmt=e.target.value;$("dText").maxLength=maxText();save();render()};
+$("font").onchange=e=>{S.font=e.target.value;save();render()};
+$("cTitle").oninput=e=>{S.cover.title=e.target.value===""?null:e.target.value;save();paint()};
+$("cTitle").onblur=()=>{if(S.cover.title==null)coverTitleInput()};
+$("cSub").oninput=e=>{S.cover.sub=e.target.value;save();paint()};
+function tint(){
+  const h=S.color,r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16),st=document.documentElement.style;
+  const ink=(0.299*r+0.587*g+0.114*b)/255>0.6?"#1c2733":"#fff";
+  st.setProperty("--head",h);st.setProperty("--head-ink",ink);st.setProperty("--accent",h);st.setProperty("--accent-ink",ink);
+}
+$("color").oninput=e=>{S.color=e.target.value;save();tint();paint()};
+function applyLang(){
+  document.documentElement.lang=S.ui;document.title=t("tabTitle");markFlags();
+  document.querySelectorAll("[data-aria]").forEach(el=>el.setAttribute("aria-label",t(el.dataset.aria)));
+  $("credit").textContent=t("credit",CONFIG.author);
+  $("lic").textContent=t("license");$("lic").href=`https://creativecommons.org/licenses/by-nc-sa/4.0/deed.${S.ui}`;
+  $("issues").textContent=t("issues");$("issues").href=CONFIG.repoUrl+"/issues";
+  const cb=$("contactBtn");if(cb)cb.textContent=t("contact");
+  fillHelp();
+  holInfo();
+  document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+  document.querySelectorAll("[data-ph]").forEach(el=>el.placeholder=t(el.dataset.ph));
+  const sel=$("dType").value;
+  $("dType").innerHTML=Object.keys(CONFIG.types).map(k=>`<option value="${k}">${t("types")[k]}</option>`).join("");
+  if(sel)$("dType").value=sel;
+  frameTxt();buildTabs();listDays();listPhotos();render();
+}
+$("lang").onchange=e=>{S.lang=e.target.value;save();render()};
+$("contactBtn").onclick=()=>{const a=CONFIG.contact.join("@"),l=document.createElement("a");l.href="mailto:"+a;l.textContent=a;$("contact").replaceChildren(l)};
+$("helpBtn").onclick=()=>{fillHelp();$("help").showModal()};
+$("helpClose").onclick=()=>$("help").close();
+$("help").addEventListener("click",e=>{if(e.target===$("help"))$("help").close()});
+if(CONFIG.logo){const l=$("logo");l.onerror=()=>{l.hidden=true};l.src=SITE.base+CONFIG.logo;l.hidden=false}
+if(CONFIG.favicon){let l=document.querySelector('link[rel~="icon"]');if(!l){l=document.createElement("link");l.rel="icon";document.head.appendChild(l)}l.href=SITE.base+CONFIG.favicon}
+$("hOn").onchange=e=>{S.hol=e.target.checked;save();holInfo();paint()};
+$("hReg").onchange=e=>{S.reg=e.target.value;save();holInfo();paint()};
+$("dText").oninput=updTextInfo;
+fetch(SITE.base+"festius.json").then(r=>r.ok?r.json():Promise.reject()).then(d=>{FEST=d;$("hReg").innerHTML=Object.entries(d.regions).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");if(!d.regions[S.reg])S.reg=Object.keys(d.regions)[0];$("hReg").value=S.reg;holInfo();paint()}).catch(()=>{FEST=false;holInfo()});
+tint();applyLang();
+</script>
+<script src="../shared/consent.js"></script>
+</body>
+</html>
