@@ -76,12 +76,8 @@
   <div class="bar"><button id="frame" type="button" class="alt"></button><a href="#panel" data-i18n="goOptions"></a></div>
 </div>
 </main>
-<footer><p id="credit"></p>
-<p class="links"><a id="lic" target="_blank" rel="noopener"></a><a id="issues" target="_blank" rel="noopener"></a><span id="contact"><button id="contactBtn" type="button" class="linkbtn"></button></span></p><p><span data-i18n="libs"></span> <a href="https://github.com/parallax/jsPDF" target="_blank" rel="noopener">jsPDF</a>, <a href="https://fonts.google.com" target="_blank" rel="noopener">Google Fonts</a></p>
-<a href="../legal.html#avis-legal">Avís legal</a> ·
-<a href="../legal.html#privacitat">Privacitat</a> ·
-<a href="../legal.html#cookies">Cookies</a> ·
-<a href="#" onclick="reopenCookies(); return false;">Configurar cookies</a>
+<footer><p class="links"><span id="credit"></span><span id="contact"><button id="contactBtn" type="button" class="linkbtn"></button></span></p>
+<p class="links"><a href="../legal.html#avis-legal">Avís legal</a><a href="../legal.html#privacitat">Privacitat</a><a href="../legal.html#cookies">Cookies</a><a href="#" onclick="reopenCookies(); return false;">Configurar cookies</a></p>
 </footer>
 <dialog id="help" aria-labelledby="helpTitle"><h2 id="helpTitle" data-i18n="helpTitle"></h2><ol id="helpList"></ol><button id="helpClose" type="button" data-i18n="close"></button></dialog>
 <script src="../shared/site.js"></script>
@@ -327,8 +323,6 @@ function applyLang(){
   document.querySelectorAll("[data-aria]").forEach(el=>el.setAttribute("aria-label",t(el.dataset.aria)));
   $("credit").textContent=t("credit",CONFIG.author);
   $("boxHint").textContent=t("boxHint",CONFIG.frame.minSide,CONFIG.frame.minTop);
-  $("lic").textContent=t("license");$("lic").href=`https://creativecommons.org/licenses/by-nc-sa/4.0/deed.${S.ui}`;
-  $("issues").textContent=t("issues");$("issues").href=CONFIG.repoUrl+"/issues";
   const cb=$("contactBtn");if(cb)cb.textContent=t("contact");
   fillHelp();
   holInfo();
