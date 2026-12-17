@@ -447,6 +447,18 @@ tint();syncBox();applyLang();
     localStorage.setItem('consent_analytics', 'no');
     banner.style.display = 'none';
   };
+  function reopenCookies() {
+  localStorage.removeItem('consent_analytics');
+  document.cookie.split(';').forEach(function (c) {
+    var n = c.split('=')[0].trim();
+    if (n === '_ga' || n.indexOf('_ga_') === 0 || n === '_clck' || n === '_clsk') {
+      var caducat = '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+      document.cookie = n + caducat;
+      document.cookie = n + caducat + '; domain=' + location.hostname;
+    }
+  });
+  location.reload();
+}
 </script>
 </body>
 </html>
