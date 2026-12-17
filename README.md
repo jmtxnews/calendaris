@@ -18,6 +18,7 @@ shared/
   i18n.js             textos comuns en català, castellà i anglés
   flags.js            banderes del selector d'idioma
   consent.js          bàner de cookies i analítica (GA4 i Clarity)
+  home.js             botó «Inici» per a tornar al portal (s’inclou a paret i sobretaula)
   festius.json        festius oficials (el teu, mogut ací)
 paret/index.html      calendari de paret (motor propi)
 sobretaula/
