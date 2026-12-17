@@ -49,10 +49,7 @@
   </fieldset>
   <fieldset><legend data-i18n="days"></legend>
     <p class="hint" data-i18n="daysHint"></p>
-    <div class="row">
-      <label><span data-i18n="date"></span><input type="date" id="dDate"></label>
-      <label><span data-i18n="type"></span><select id="dType"></select></label>
-    </div>
+    <label><span data-i18n="date"></span><input type="date" id="dDate"></label>
     <label><span data-i18n="text"></span><input type="text" id="dText" maxlength="40" data-ph="ph"></label>
     <p class="hint" id="dInfo"></p>
     <label class="inline"><input type="checkbox" id="dYearly" checked><span data-i18n="yearly"></span></label>
@@ -105,7 +102,6 @@ const CONFIG={
     "20x20":{w:200,h:200,k:1.5,layout:"stack",photoH:92,maxText:32,coverMm:70},
     "23x10":{w:230,h:100,k:1.25,layout:"side",photoW:92,maxText:20,coverMm:42}
   },
-  types:{festa:{color:"#c0392b"},aniversari:{color:"#7b4fa3"},local:{color:"#b9770e"}}
 };
 const t=(k,...a)=>{const v=T[S.ui][k];return typeof v==="function"?v(...a):v};
 const tc=k=>T[S.lang][k];
@@ -206,7 +202,7 @@ function draw(ctx,W,H,pg,hits){
   for(let r=0;r<=6;r++){ctx.beginPath();ctx.moveTo(mg,gy+r*ch);ctx.lineTo(mg+gw,gy+r*ch);ctx.stroke()}
   const first=(new Date(S.year,m,1).getDay()+6)%7,n=new Date(S.year,m+1,0).getDate();
   for(let d=1;d<=n;d++){
-    const i=first+d-1,x=mg+(i%7)*cw,y=gy+Math.floor(i/7)*ch,ev=eventsFor(m,d),c=ev.length?CONFIG.types[ev[0].type].color:null;
+    const i=first+d-1,x=mg+(i%7)*cw,y=gy+Math.floor(i/7)*ch,ev=eventsFor(m,d),c=ev.length?S.color:null;
     if(c){ctx.fillStyle=c+"22";ctx.fillRect(x,y,cw,ch)}
     ctx.textAlign="left";ctx.fillStyle=c||"#1c2733";ctx.font=`${i%7===6||isHol(m,d)?700:400} ${2.7*k}px "${S.font}",serif`;ctx.fillText(d,x+1.2*k,y+3.1*k);
     if(ev.length){
@@ -281,7 +277,6 @@ function listDays(){
   const ul=$("days");ul.innerHTML="";
   [...S.days].sort((a,b)=>a.date.slice(5).localeCompare(b.date.slice(5))).forEach(ev=>{
     const[y,mo,da]=ev.date.split("-"),li=document.createElement("li"),s=document.createElement("span"),b=document.createElement("button");
-    li.style.setProperty("--c",CONFIG.types[ev.type].color);
     s.textContent=`${da}/${mo}${ev.yearly?"":"/"+y} · ${ev.text}`;
     b.type="button";b.textContent=t("del");b.setAttribute("aria-label",`${t("del")} ${ev.text}`);
     b.onclick=()=>{S.days=S.days.filter(x=>x!==ev);save();listDays();render()};
@@ -291,11 +286,11 @@ function listDays(){
 $("dAdd").onclick=()=>{
   const date=$("dDate").value,text=$("dText").value.trim();
   if(!date||!text){status(t("needDT"));return}
-  S.days.push({date,text,type:$("dType").value,yearly:$("dYearly").checked});
+  S.days.push({date,text,yearly:$("dYearly").checked});
   $("dText").value="";status(t("added"));save();listDays();render();
 };
 $("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S.days,null,1)],{type:"application/json"}));a.download="dies-marcats.json";a.click()};
-$("imp").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d))throw 0;S.days=d.filter(x=>x.date&&x.text&&CONFIG.types[x.type]);save();listDays();render();status(t("impOk"))}catch(err){status(t("impBad"))}};
+$("imp").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d))throw 0;S.days=d.filter(x=>x.date&&x.text).map(x=>({date:x.date,text:x.text,yearly:!!x.yearly}));save();listDays();render();status(t("impOk"))}catch(err){status(t("impBad"))}};
 
 /* === PDF I CORREU: 13 fulles (portada + 12 mesos) a la mida exacta del format === */
 async function makePdf(){
@@ -367,9 +362,6 @@ function applyLang(){
   holInfo();
   document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
   document.querySelectorAll("[data-ph]").forEach(el=>el.placeholder=t(el.dataset.ph));
-  const sel=$("dType").value;
-  $("dType").innerHTML=Object.keys(CONFIG.types).map(k=>`<option value="${k}">${t("types")[k]}</option>`).join("");
-  if(sel)$("dType").value=sel;
   frameTxt();buildTabs();listDays();listPhotos();render();
 }
 $("lang").onchange=e=>{S.lang=e.target.value;save();render()};
