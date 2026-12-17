@@ -11,7 +11,7 @@ Web per a crear calendaris amb fotos pròpies i descarregar-los en PDF o enviar-
 
 ```
 index.html            portal
-legal.html            avís legal, privacitat i cookies (el teu, a l'arrel)
+legal.html            avís legal, privacitat, cookies i condicions de venda (completa els camps en groc)
 shared/
   app.css             disseny comú (tema, formularis, portal)
   site.js             dades comunes: correu de l'impressor, autor, repo, contacte, logo i icona
