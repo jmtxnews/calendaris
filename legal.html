@@ -37,7 +37,7 @@ Dades registrals (si escau): <mark>[REGISTRE MERCANTIL, TOM, FOLI I FULL]</mark>
 <p>L'accés i l'ús del web atribuïxen la condició d'usuari i impliquen l'acceptació d'este avís legal. L'usuari es compromet a fer-ne un ús lícit, conforme a la llei i a la bona fe, i a no utilitzar-lo per a carregar o difondre continguts il·lícits, ofensius o que vulneren drets de tercers.</p>
 
 <h3>Propietat intel·lectual i contingut de l'usuari</h3>
-<p>El codi i el disseny d'este web es distribuïxen amb la llicència Creative Commons Reconeixement-NoComercial-CompartirIgual 4.0 (CC BY-NC-SA 4.0), tal com s'indica al peu de la pàgina.</p>
+<p>El disseny, el codi i els textos d'este web són propietat del titular, o s'hi utilitzen amb la llicència corresponent, i estan protegits per la normativa de propietat intel·lectual. Queda prohibit reproduir-los, distribuir-los o transformar-los sense l'autorització expressa del titular, excepte per a l'ús normal de l'eina.</p>
 <p>Les fotografies, els textos i els dies marcats que l'usuari introduïx són seus. L'usuari declara tindre els drets sobre les imatges que utilitza i, si hi apareixen altres persones (especialment menors d'edat), l'autorització que corresponga per a utilitzar-ne la imatge. El titular no es responsabilitza dels continguts que l'usuari decidisca incloure i es reserva el dret de no imprimir els que siguen manifestament il·lícits o lesius.</p>
 
 <h3>Responsabilitat</h3>
@@ -130,8 +130,11 @@ Dades registrals (si escau): <mark>[REGISTRE MERCANTIL, TOM, FOLI I FULL]</mark>
 </section>
 
 </main>
-<footer><p><a href="index.html">Inici</a> · <a href="#" onclick="reopenCookies(); return false;">Configurar cookies</a></p></footer>
+<footer><p class="links"><span id="credit"></span></p>
+<p class="links"><a href="#avis-legal">Avís legal</a><a href="#privacitat">Privacitat</a><a href="#cookies">Cookies</a><a href="#" onclick="reopenCookies(); return false;">Configurar cookies</a></p>
+</footer>
 <script src="shared/site.js"></script>
+<script>document.getElementById("credit").textContent="Creat per "+SITE.author;</script>
 <script>if(SITE.logo){var l=document.getElementById("logo");l.onerror=function(){l.hidden=true};l.src=SITE.base+SITE.logo;l.hidden=false}</script>
 <script src="shared/consent.js"></script>
 </body>
