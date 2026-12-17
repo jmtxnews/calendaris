@@ -1,6 +1,508 @@
-<!doctype html>
-<html lang="ca"><head><meta charset="utf-8"><title>Calendari de sobretaula</title></head>
+
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendari amb les teues fotos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;700&family=Lora:wght@400;700&family=Montserrat:wght@400;700&family=Josefin+Sans:wght@400;700&family=Caveat:wght@400;700&family=Source+Sans+3:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* === TEMA: canvia ací els colors i la tipografia de la pàgina === */
+:root{--ink:#1c2733;--bg:#e9edf0;--panel:#fff;--accent:#2f6f6a;--line:#cfd7dd;--ui-font:"Source Sans 3",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--ui-font);accent-color:var(--accent)}
+header{padding:12px 20px;background:var(--head,var(--ink));color:var(--head-ink,#fff);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{height:36px;width:auto}
+.hdr{display:flex;gap:8px;align-items:center}
+.flags{display:flex;gap:6px}
+.flag{padding:3px;border:2px solid transparent;border-radius:6px;background:none;box-shadow:none;line-height:0;cursor:pointer;opacity:.7}
+.flag:hover{opacity:1}
+.flag[aria-pressed=true]{opacity:1;border-color:var(--head-ink,#fff)}
+.flag svg{display:block;width:20px;height:14px;border-radius:2px;box-shadow:0 0 0 1px #0005}
+footer{padding:16px 20px;background:var(--head,var(--ink));color:var(--head-ink,#fff);font-size:.9rem;text-align:center}
+footer p{margin:2px 0}footer a{color:inherit}
+.links{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center}
+.linkbtn{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;font-weight:400;box-shadow:none}
+dialog{max-width:min(560px,92vw);border:0;border-radius:8px;padding:20px;color:var(--ink)}
+dialog::backdrop{background:#0006}
+dialog h2{margin-top:0}dialog ol{padding-left:1.2em;display:grid;gap:8px}
+header h1{margin:0;font-size:1.25rem}
+main{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:20px;padding:20px;max-width:1200px;margin:auto}
+.panel{display:grid;gap:14px;align-content:start}
+.stage{position:sticky;top:10px;align-self:start}
+@media(max-width:800px){main{grid-template-columns:1fr}.stage{order:-1;position:static}}
+fieldset{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:12px 14px;margin:0}
+legend{font-weight:700;padding:0 6px}
+label{display:grid;gap:3px;font-size:.9rem;margin-bottom:8px}
+label.inline{display:flex;gap:8px;align-items:center}
+input,select,button{font:inherit}
+input[type=text],input[type=number],input[type=date],select{padding:7px 8px;border:1px solid var(--line);border-radius:4px;width:100%;background:#fff}
+input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-radius:4px;padding:2px}
+button{padding:8px 12px;border:0;border-radius:4px;background:var(--accent);color:var(--accent-ink,#fff);font-weight:700;cursor:pointer;box-shadow:inset 0 0 0 1px #0002}
+button.alt{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:400}
+:is(button,input,select):focus-visible{outline:3px solid #f0a020;outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.hint{font-size:.85rem;color:#52606d;margin:4px 0 8px}
+.warn{color:#b3261e;font-weight:700}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;justify-content:center}
+.tabs button{background:#fff;color:var(--ink);border:1px solid var(--line);padding:5px 9px;font-weight:400}
+.tabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink,#fff)}
+#cv{width:100%;height:auto;display:block;margin:auto;background:#fff;box-shadow:0 2px 12px #0003;touch-action:pan-y;cursor:grab}
+#cv.framing{touch-action:none;outline:3px solid #f0a020}
+.bar{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.bar a{display:none;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);text-decoration:none}
+@media(max-width:800px){.bar a{display:inline-block}}
+#days,#photos{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px;max-height:200px;overflow:auto}
+#days li,#photos li{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.9rem;padding:4px 6px;border-left:4px solid var(--c,var(--accent));background:#f5f7f8}
+#days button,#photos .alt{padding:2px 8px;background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:400}
+.pick{display:flex;gap:8px;align-items:center;flex:1;min-width:0;padding:0;border:0;background:none;color:var(--ink);font-weight:400;text-align:left}
+.pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick canvas{border-radius:3px;flex:none}
+#status{min-height:1.4em;font-size:.9rem}
+</style>
+</head>
 <body>
-<!-- Pendent: plantilla 20x20 (primera) i 23x10 (després), reutilitzant ../shared/ -->
-<p>Pendent: ací anirà el calendari de sobretaula.</p>
-</body></html>
+<header><div class="brand"><img id="logo" alt="" hidden><h1 data-i18n="title"></h1></div>
+  <div class="hdr"><div id="ui" class="flags" role="group" data-aria="uiLang"></div>
+  <button id="helpBtn" type="button" class="alt" data-i18n="helpBtn"></button></div>
+</header>
+<main>
+<div class="panel" id="panel">
+  <fieldset><legend data-i18n="calendar"></legend>
+    <div class="row">
+      <label><span data-i18n="year"></span><input type="number" id="year" min="2000" max="2100"></label>
+      <label><span data-i18n="size"></span><select id="size"><option>A4</option><option>A3</option></select></label>
+    </div>
+    <div class="row">
+      <label><span data-i18n="font"></span><select id="font"></select></label>
+      <label><span data-i18n="color"></span><input type="color" id="color"></label>
+    </div>
+    <label><span data-i18n="lang"></span><select id="lang"><option value="ca">Català</option><option value="es">Castellano</option><option value="en">English</option></select></label>
+  </fieldset>
+  <fieldset><legend data-i18n="photos"></legend>
+    <label><span data-i18n="upload"></span><input type="file" id="files" accept="image/*" multiple></label>
+    <p class="hint" data-i18n="photosHint"></p>
+    <label><span data-i18n="zoom"></span><input type="range" id="zoom" min="1" max="3" step="0.01" value="1"></label>
+    <label><span data-i18n="one"></span><input type="file" id="one" accept="image/*"></label>
+    <ul id="photos"></ul>
+  </fieldset>
+  <fieldset><legend data-i18n="boxTitle"></legend>
+    <label><span><span data-i18n="boxSide"></span>: <output id="oSide"></output></span><input type="range" id="rSide" step="1"></label>
+    <label><span><span data-i18n="boxTop"></span>: <output id="oTop"></output></span><input type="range" id="rTop" step="1"></label>
+    <label><span><span data-i18n="boxH"></span>: <output id="oH"></output></span><input type="range" id="rH" step="1"></label>
+    <p class="hint" id="boxHint"></p>
+    <button class="alt" id="boxReset" type="button" data-i18n="boxReset"></button>
+  </fieldset>
+  <fieldset><legend data-i18n="holTitle"></legend>
+    <label class="inline"><input type="checkbox" id="hOn"><span data-i18n="holOn"></span></label>
+    <label><span data-i18n="holRegion"></span><select id="hReg"></select></label>
+    <p class="hint" id="hMsg"></p>
+  </fieldset>
+  <fieldset><legend data-i18n="days"></legend>
+    <p class="hint" data-i18n="daysHint"></p>
+    <div class="row">
+      <label><span data-i18n="date"></span><input type="date" id="dDate"></label>
+      <label><span data-i18n="type"></span><select id="dType"></select></label>
+    </div>
+    <label><span data-i18n="text"></span><input type="text" id="dText" maxlength="40" data-ph="ph"></label>
+    <p class="hint" id="dInfo"></p>
+    <label class="inline"><input type="checkbox" id="dYearly" checked><span data-i18n="yearly"></span></label>
+    <button id="dAdd" type="button" data-i18n="add"></button>
+    <ul id="days"></ul>
+    <div class="row">
+      <button class="alt" id="exp" type="button" data-i18n="exp"></button>
+      <label class="alt" style="margin:0"><span class="hint" style="margin:0" data-i18n="imp"></span><input type="file" id="imp" accept=".json"></label>
+    </div>
+  </fieldset>
+  <fieldset><legend data-i18n="final"></legend>
+    <div class="row">
+      <button id="pdf" type="button" data-i18n="pdf"></button>
+      <button id="mail" type="button" class="alt" data-i18n="mail"></button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+  </fieldset>
+</div>
+
+<div class="stage">
+  <div class="tabs" id="tabs"></div>
+  <canvas id="cv"></canvas>
+  <div class="bar"><button id="frame" type="button" class="alt"></button><a href="#panel" data-i18n="goOptions"></a></div>
+</div>
+</main>
+<footer><p id="credit"></p>
+<p class="links"><a id="lic" target="_blank" rel="noopener"></a><a id="issues" target="_blank" rel="noopener"></a><span id="contact"><button id="contactBtn" type="button" class="linkbtn"></button></span></p><p><span data-i18n="libs"></span> <a href="https://github.com/parallax/jsPDF" target="_blank" rel="noopener">jsPDF</a>, <a href="https://fonts.google.com" target="_blank" rel="noopener">Google Fonts</a></p>
+<a href="legal.html#avis-legal">Avís legal</a> ·
+<a href="legal.html#privacitat">Privacitat</a> ·
+<a href="legal.html#cookies">Cookies</a> ·
+<a href="#" onclick="reopenCookies(); return false;">Configurar cookies</a>
+</footer>
+<dialog id="help" aria-labelledby="helpTitle"><h2 id="helpTitle" data-i18n="helpTitle"></h2><ol id="helpList"></ol><button id="helpClose" type="button" data-i18n="close"></button></dialog>
+<script>
+/* === CONFIGURACIÓ: edita ací sense tocar el motor === */
+const CONFIG={
+  printerEmail:"impressor@exemple.com",
+  author:"A. Gisbert",
+  maxText:32,   // màxim de caràcters del text d'un dia marcat
+  logo:"",      // logo de l'encapçalament: nom del fitxer al repo (p. ex. "logo.png"); buit = no es mostra
+  favicon:"",   // icona de la pestanya (p. ex. "favicon.png" o "favicon.ico"); buit = la per defecte del navegador
+  repoUrl:"https://github.com/jmtxnews/calendari",   // canvia-ho pel teu repo
+  contact:["correu","exemple.com"],                  // adreça partida en dues parts: només es mostra en fer clic
+  fonts:["Fraunces","Lora","Montserrat","Josefin Sans","Caveat"],
+  sizes:{A4:[210,297],A3:[297,420]},
+  frame:{minSide:5,maxSide:30,minTop:15,maxTop:40,minH:50},   // límits en mm de la zona de la foto
+  types:{festa:{color:"#c0392b"},aniversari:{color:"#7b4fa3"},local:{color:"#b9770e"}}
+};
+const T={
+ca:{title:"Calendari amb les teues fotos",tabTitle:"Calendari amb les teues fotos",calendar:"Calendari",year:"Any",size:"Mida",font:"Tipografia",color:"Color",lang:"Idioma del calendari",photos:"Fotos",upload:"Puja les 12 fotos",photosHint:"S'assignen als mesos per ordre de nom. Per a enquadrar-la, arrossega la foto a la previsualització (al mòbil, activa abans «Moure la foto amb el dit»).",zoom:"Zoom del mes seleccionat",one:"Canvia només la foto d'aquest mes",days:"Dies marcats",daysHint:"Fes clic en un dia de la previsualització o tria la data ací.",date:"Data",type:"Tipus",text:"Text",ph:"Aniversari de l'àvia",yearly:"Es repeteix cada any",add:"Afig el dia",exp:"Exporta els dies",imp:"Importa",final:"Finalitza",pdf:"Descarrega el PDF",mail:"Envia a l'impressor",frameOff:"Moure la foto amb el dit",frameOn:"Fet",goOptions:"Ves a les opcions",noPhoto:"Falta la foto d'aquest mes",del:"Esborra",needDT:"Cal indicar la data i un text.",added:"Dia afegit.",impOk:"Dies importats.",impBad:"El fitxer no és vàlid.",pdfDone:"PDF descarregat.",pdfFail:"No s'ha pogut generar el PDF. Prova amb fotos més xicotetes o la mida A4.",mailOpen:"PDF descarregat. S'obri el correu: recorda adjuntar el fitxer.",readErr1:"No s'ha pogut llegir la foto. Prova amb un JPG o PNG.",readErr:n=>`No s'ha pogut llegir «${n}». Prova amb una foto JPG o PNG.`,loaded:n=>`${n} fotos carregades.`+(n<12?` Falten ${12-n} per als 12 mesos.`:""),prep:n=>`Preparant el mes ${n} de 12…`,missing:l=>`Falten fotos: ${l}. Vols continuar igualment?`,subject:"Comanda de calendari",body:(y,z)=>`Hola,\n\nAdjunte el calendari ${y} en format ${z} (fitxer calendari-${y}.pdf).\n\nGràcies.`,boxTitle:"Mida i marges de la foto",boxSide:"Marge lateral",boxTop:"Marge superior (enquadernació)",boxH:"Alçada de la foto",boxHint:(a,b)=>`Marge lateral mínim: ${a} mm. Marge superior mínim: ${b} mm, per a l'enquadernació. L'alçada màxima depén del marge superior, perquè càpiga la graella del mes.`,boxReset:"Restaura la mida",holTitle:"Festius",holOn:"Marca els festius (número en negreta)",holRegion:"Comunitat autònoma",holNote:"Festius oficials segons el BOE. Els festius locals de cada municipi no hi són: marca'ls a mà com a «Festa local».",holNoYear:y=>`Encara no hi ha festius carregats per a l'any ${y}.`,holFail:"No s'ha pogut carregar el fitxer de festius (festius.json).",textCount:(n,m)=>`${n}/${m} caràcters`,textCut:"El text és massa llarg per a la cel·la i es retallarà amb punts suspensius.",license:"Llicència CC BY-NC-SA 4.0",issues:"Informa d'una errada o proposa una millora",contact:"Contacte",uiLang:"Idioma de la web",helpBtn:"Ajuda",helpTitle:"Ajuda",close:"Tanca",libs:"Fet amb",credit:a=>`Creat per ${a}, amb l'ajuda de Claude (Anthropic).`,help:["Tria l'any, la mida (A4 o A3), la tipografia, el color i l'idioma del calendari.","Puja les 12 fotos de colp: s'assignen als mesos per ordre de nom. Des del llistat pots canviar o esborrar la foto de cada mes.","Mida recomanada de les fotos amb la mida actual de la zona de la foto: almenys {A4} per a A4 i {A3} per a A3. Les fotos més grans funcionen bé; les d'una altra proporció es retallen i pots enquadrar-les.","Pots canviar la mida de la foto i els marges a «Mida i marges de la foto». El marge mínim és de {S} mm als costats i de {T} mm a dalt, per a l'enquadernació.","Per a enquadrar una foto, arrossega-la damunt la previsualització i ajusta el zoom. Al mòbil, prem abans «Moure la foto amb el dit» i, en acabar, «Fet».","Per a marcar un dia, fes-hi clic a la previsualització o tria la data i escriu un text. Pots fer que es repetisca cada any (aniversaris, festes locals).","El text d'un dia marcat es parteix en dues línies i la lletra s'adapta; si és massa llarg, es retalla amb punts suspensius, i el comptador t'ho avisa. A «Festius» pots marcar els festius oficials de la Comunitat Valenciana: apareixen amb el número en negreta, com els diumenges.","Quan estiga a punt, descarrega el PDF o envia'l a l'impressor: es descarrega el fitxer i s'obri el correu, on has d'adjuntar-lo.","Les fotos no pugen a cap servidor: tot es fa al teu dispositiu."],types:{festa:"Festa",aniversari:"Aniversari",local:"Festa local"},months:["Gener","Febrer","Març","Abril","Maig","Juny","Juliol","Agost","Setembre","Octubre","Novembre","Desembre"],week:["Dl","Dt","Dc","Dj","Dv","Ds","Dg"]},
+es:{title:"Calendario con tus fotos",tabTitle:"Calendario con tus fotos",calendar:"Calendario",year:"Año",size:"Tamaño",font:"Tipografía",color:"Color",lang:"Idioma del calendario",photos:"Fotos",upload:"Sube las 12 fotos",photosHint:"Se asignan a los meses por orden de nombre. Para encuadrarla, arrastra la foto en la vista previa (en el móvil, activa antes «Mover la foto con el dedo»).",zoom:"Zoom del mes seleccionado",one:"Cambia solo la foto de este mes",days:"Días marcados",daysHint:"Pulsa un día en la vista previa o elige la fecha aquí.",date:"Fecha",type:"Tipo",text:"Texto",ph:"Cumpleaños de la abuela",yearly:"Se repite cada año",add:"Añadir el día",exp:"Exportar los días",imp:"Importar",final:"Finalizar",pdf:"Descargar el PDF",mail:"Enviar a la imprenta",frameOff:"Mover la foto con el dedo",frameOn:"Hecho",goOptions:"Ir a las opciones",noPhoto:"Falta la foto de este mes",del:"Borrar",needDT:"Indica la fecha y un texto.",added:"Día añadido.",impOk:"Días importados.",impBad:"El archivo no es válido.",pdfDone:"PDF descargado.",pdfFail:"No se ha podido generar el PDF. Prueba con fotos más pequeñas o con el tamaño A4.",mailOpen:"PDF descargado. Se abre el correo: recuerda adjuntar el archivo.",readErr1:"No se ha podido leer la foto. Prueba con un JPG o PNG.",readErr:n=>`No se ha podido leer «${n}». Prueba con una foto JPG o PNG.`,loaded:n=>`${n} fotos cargadas.`+(n<12?` Faltan ${12-n} para los 12 meses.`:""),prep:n=>`Preparando el mes ${n} de 12…`,missing:l=>`Faltan fotos: ${l}. ¿Quieres continuar igualmente?`,subject:"Pedido de calendario",body:(y,z)=>`Hola,\n\nAdjunto el calendario ${y} en formato ${z} (archivo calendari-${y}.pdf).\n\nGracias.`,boxTitle:"Tamaño y márgenes de la foto",boxSide:"Margen lateral",boxTop:"Margen superior (encuadernación)",boxH:"Alto de la foto",boxHint:(a,b)=>`Margen lateral mínimo: ${a} mm. Margen superior mínimo: ${b} mm, para la encuadernación. El alto máximo depende del margen superior, para que quepa la cuadrícula del mes.`,boxReset:"Restaurar tamaño",holTitle:"Festivos",holOn:"Marcar los festivos (número en negrita)",holRegion:"Comunidad autónoma",holNote:"Festivos oficiales según el BOE. Los festivos locales de cada municipio no están: márcalos a mano como «Fiesta local».",holNoYear:y=>`Aún no hay festivos cargados para el año ${y}.`,holFail:"No se ha podido cargar el archivo de festivos (festius.json).",textCount:(n,m)=>`${n}/${m} caracteres`,textCut:"El texto es demasiado largo para la celda y se recortará con puntos suspensivos.",license:"Licencia CC BY-NC-SA 4.0",issues:"Informa de un error o propón una mejora",contact:"Contacto",uiLang:"Idioma de la web",helpBtn:"Ayuda",helpTitle:"Ayuda",close:"Cerrar",libs:"Hecho con",credit:a=>`Creado por ${a}, con la ayuda de Claude (Anthropic).`,help:["Elige el año, el tamaño (A4 o A3), la tipografía, el color y el idioma del calendario.","Sube las 12 fotos de una vez: se asignan a los meses por orden de nombre. Desde el listado puedes cambiar o borrar la foto de cada mes.","Tamaño recomendado de las fotos con el tamaño actual de la zona de la foto: al menos {A4} para A4 y {A3} para A3. Las fotos más grandes funcionan bien; las de otra proporción se recortan y puedes encuadrarlas.","Puedes cambiar el tamaño de la foto y los márgenes en «Tamaño y márgenes de la foto». El margen mínimo es de {S} mm a los lados y de {T} mm arriba, para la encuadernación.","Para encuadrar una foto, arrástrala sobre la vista previa y ajusta el zoom. En el móvil, pulsa antes «Mover la foto con el dedo» y, al terminar, «Hecho».","Para marcar un día, pulsa sobre él en la vista previa o elige la fecha y escribe un texto. Puedes hacer que se repita cada año (cumpleaños, fiestas locales).","El texto de un día marcado se parte en dos líneas y la letra se adapta; si es demasiado largo, se recorta con puntos suspensivos y el contador te avisa. En «Festivos» puedes marcar los festivos oficiales de la Comunitat Valenciana: aparecen con el número en negrita, como los domingos.","Cuando esté listo, descarga el PDF o envíalo a la imprenta: se descarga el archivo y se abre el correo, donde debes adjuntarlo.","Las fotos no se suben a ningún servidor: todo se hace en tu dispositivo."],types:{festa:"Fiesta",aniversari:"Cumpleaños",local:"Fiesta local"},months:["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],week:["Lu","Ma","Mi","Ju","Vi","Sá","Do"]},
+en:{title:"Calendar with your photos",tabTitle:"Calendar with your photos",calendar:"Calendar",year:"Year",size:"Size",font:"Typeface",color:"Color",lang:"Calendar language",photos:"Photos",upload:"Upload the 12 photos",photosHint:"They are assigned to the months in filename order. To frame one, drag the photo in the preview (on a phone, first turn on “Move the photo with your finger”).",zoom:"Zoom for the selected month",one:"Replace only this month's photo",days:"Marked days",daysHint:"Tap a day in the preview or pick the date here.",date:"Date",type:"Type",text:"Text",ph:"Grandma's birthday",yearly:"Repeats every year",add:"Add the day",exp:"Export the days",imp:"Import",final:"Finish",pdf:"Download the PDF",mail:"Send to the printer",frameOff:"Move the photo with your finger",frameOn:"Done",goOptions:"Go to the options",noPhoto:"This month's photo is missing",del:"Delete",needDT:"Enter a date and some text.",added:"Day added.",impOk:"Days imported.",impBad:"The file is not valid.",pdfDone:"PDF downloaded.",pdfFail:"The PDF could not be generated. Try smaller photos or the A4 size.",mailOpen:"PDF downloaded. Your email app is opening: remember to attach the file.",readErr1:"The photo could not be read. Try a JPG or PNG.",readErr:n=>`“${n}” could not be read. Try a JPG or PNG photo.`,loaded:n=>`${n} photos loaded.`+(n<12?` ${12-n} more needed for the 12 months.`:""),prep:n=>`Preparing month ${n} of 12…`,missing:l=>`Photos missing: ${l}. Continue anyway?`,subject:"Calendar order",body:(y,z)=>`Hello,\n\nPlease find attached the ${y} calendar in ${z} format (file calendari-${y}.pdf).\n\nThanks.`,boxTitle:"Photo size and margins",boxSide:"Side margin",boxTop:"Top margin (binding)",boxH:"Photo height",boxHint:(a,b)=>`Minimum side margin: ${a} mm. Minimum top margin: ${b} mm, for binding. The maximum height depends on the top margin so the month grid still fits.`,boxReset:"Reset size",holTitle:"Holidays",holOn:"Mark the holidays (number in bold)",holRegion:"Autonomous community",holNote:"Official holidays according to the BOE. Local holidays of each municipality are not included: mark them by hand as “Local holiday”.",holNoYear:y=>`No holidays are loaded for ${y} yet.`,holFail:"The holidays file (festius.json) could not be loaded.",textCount:(n,m)=>`${n}/${m} characters`,textCut:"The text is too long for the cell and will be cut with an ellipsis.",license:"License CC BY-NC-SA 4.0",issues:"Report a bug or suggest an improvement",contact:"Contact",uiLang:"Website language",helpBtn:"Help",helpTitle:"Help",close:"Close",libs:"Built with",credit:a=>`Created by ${a}, with the help of Claude (Anthropic).`,help:["Choose the year, the size (A4 or A3), the typeface, the color and the calendar language.","Upload the 12 photos at once: they are assigned to the months in filename order. From the list you can replace or delete each month's photo.","Recommended photo size for the current photo area: at least {A4} for A4 and {A3} for A3. Larger photos work fine; photos with another ratio are cropped and you can frame them.","You can change the photo size and margins under “Photo size and margins”. The minimum margin is {S} mm at the sides and {T} mm at the top, for binding.","To frame a photo, drag it on the preview and adjust the zoom. On a phone, first tap “Move the photo with your finger” and “Done” when you finish.","To mark a day, tap it in the preview or pick the date and type some text. It can repeat every year (birthdays, local holidays).","The text of a marked day is split into two lines and the font adapts; if it is too long, it is cut with an ellipsis and the counter warns you. Under “Holidays” you can mark the official holidays of the Comunitat Valenciana: they appear with the number in bold, like Sundays.","When it is ready, download the PDF or send it to the printer: the file downloads and your email app opens, where you need to attach it.","Photos are never uploaded to a server: everything happens on your device."],types:{festa:"Holiday",aniversari:"Birthday",local:"Local holiday"},months:["January","February","March","April","May","June","July","August","September","October","November","December"],week:["Mo","Tu","We","Th","Fr","Sa","Su"]}
+};
+const t=(k,...a)=>{const v=T[S.ui][k];return typeof v==="function"?v(...a):v};
+const tc=k=>T[S.lang][k];
+const $=id=>document.getElementById(id);
+const now=new Date();
+const S={year:now.getMonth()>=8?now.getFullYear()+1:now.getFullYear(),size:"A4",font:"Fraunces",color:"#2f6f6a",lang:"ca",ui:"ca",side:15,top:15,ph:.5,hol:false,reg:"VC",days:[],month:0,photos:Array(12).fill(null)};
+try{const sv=JSON.parse(localStorage.getItem("calendari")||"{}");["year","size","font","color","lang","ui","side","top","ph","hol","reg","days"].forEach(k=>{if(k in sv)S[k]=sv[k]})}catch(e){}
+if(!T[S.lang])S.lang="ca";if(!T[S.ui])S.ui="ca";
+const save=()=>{try{localStorage.setItem("calendari",JSON.stringify({year:S.year,size:S.size,font:S.font,color:S.color,lang:S.lang,ui:S.ui,side:S.side,top:S.top,ph:S.ph,hol:S.hol,reg:S.reg,days:S.days}))}catch(e){}};
+const status=t=>$("status").textContent=t;
+const pad=n=>String(n).padStart(2,"0");
+let FEST=null;   // dades de festius.json (null = encara no carregat, false = error)
+
+/* === DIBUIX D'UNA PÀGINA (serveix per a la previsualització i per al PDF) === */
+/* zona de la foto: marges en mm (lateral i superior) i alçada com a fracció del full; el PDF va a 300 ppp en A4 i 250 en A3 */
+function photoPx(z){const[mw,mh]=CONFIG.sizes[z],d=z==="A4"?300:250,bw=mw-2*S.side,bh=S.ph*mh,px=v=>Math.round(v/25.4*d);return{w:px(bw),h:px(bh)}}
+function limits(){const[mw,mh]=CONFIG.sizes[S.size];return{min:CONFIG.frame.minH,max:Math.max(CONFIG.frame.minH,Math.floor(mh-S.top-58*mw/100))}}  /* 58*mw/100: espai que cal per al títol i la graella */
+function clampFrame(){const F=CONFIG.frame,mh=CONFIG.sizes[S.size][1],c=(v,a,b)=>Math.min(b,Math.max(a,v));
+  S.side=c(Math.round(+S.side)||15,F.minSide,F.maxSide);S.top=c(Math.round(+S.top)||15,F.minTop,F.maxTop);
+  const L=limits();S.ph=c((+S.ph||.5)*mh,L.min,L.max)/mh}
+function syncBox(){
+  clampFrame();const mh=CONFIG.sizes[S.size][1],F=CONFIG.frame,L=limits(),h=Math.round(S.ph*mh);
+  [["rSide",F.minSide,F.maxSide,S.side,"oSide"],["rTop",F.minTop,F.maxTop,S.top,"oTop"],["rH",L.min,L.max,h,"oH"]].forEach(([id,a,b,v,o])=>{const el=$(id);el.min=a;el.max=b;el.value=v;$(o).textContent=v+" mm"});
+}
+function boxChanged(){syncBox();save();paint()}
+function fillHelp(){
+  const ul=$("helpList");ul.innerHTML="";
+  t("help").forEach(x=>{const li=document.createElement("li");li.textContent=x.replace("{A4}",fmtPx("A4")).replace("{A3}",fmtPx("A3")).replace("{S}",CONFIG.frame.minSide).replace("{T}",CONFIG.frame.minTop);ul.appendChild(li)});
+}
+const fmtPx=z=>{const o=photoPx(z);return`${o.w} × ${o.h} px`};
+function fit(p,bw,bh){const s=Math.max(bw/p.img.width,bh/p.img.height)*p.zoom;return{dw:p.img.width*s,dh:p.img.height*s}}
+function eventsFor(m,d){return S.days.filter(e=>{const[y,mo,da]=e.date.split("-").map(Number);return mo-1===m&&da===d&&(e.yearly||y===S.year)})}
+function isHol(m,d){if(!S.hol||!FEST)return false;const l=(FEST.years[S.year]||{})[S.reg];return !!l&&l.some(h=>h[0]===pad(m+1)+"-"+pad(d))}
+/* text d'un dia marcat: màxim 2 línies, la lletra s'encongeix (de 1.8k a 1.15k); si encara no hi cap, es retalla amb punts suspensius */
+function cellText(ctx,text,k,maxW,avail){
+  const wrap=()=>{const out=[];let cur="";
+    for(const w of text.split(/\s+/)){
+      let q=w;
+      while(ctx.measureText(q).width>maxW&&q.length>1){let i=q.length-1;while(i>1&&ctx.measureText(q.slice(0,i)).width>maxW)i--;if(cur){out.push(cur);cur=""}out.push(q.slice(0,i));q=q.slice(i)}
+      if(!cur)cur=q;else if(ctx.measureText(cur+" "+q).width<=maxW)cur+=" "+q;else{out.push(cur);cur=q}
+    }
+    if(cur)out.push(cur);return out};
+  let sz=1.8,lines;
+  for(;;){
+    ctx.font=`400 ${sz*k}px "Source Sans 3",sans-serif`;lines=wrap();
+    const max=Math.max(1,Math.min(2,Math.floor(avail/(sz*k*1.1))));
+    if(lines.length<=max)return{lines,size:sz,cut:false};
+    if(sz<=1.16){lines=lines.slice(0,max);let l=lines[max-1];while(ctx.measureText(l+"…").width>maxW&&l.length>1)l=l.slice(0,-1);lines[max-1]=l+"…";return{lines,size:sz,cut:true}}
+    sz-=.05;
+  }
+}
+function updTextInfo(){
+  const v=$("dText").value,el=$("dInfo");if(!hits.cw){el.textContent="";return}
+  const cut=!!v&&cellText(cx,v,hits.k,hits.cw-2.4*hits.k,hits.ch-3.7*hits.k).cut;
+  el.className="hint"+(cut?" warn":"");el.textContent=t("textCount",v.length,CONFIG.maxText)+(cut?" — "+t("textCut"):"");
+}
+function holInfo(){
+  let m=t("holNote");
+  if(S.hol){if(FEST===false)m=t("holFail");else if(FEST&&!(FEST.years[S.year]&&FEST.years[S.year][S.reg]))m=t("holNoYear",S.year)+" "+m}
+  $("hMsg").textContent=m;
+}
+function draw(ctx,W,H,m,hits){
+  const k=W/100,pm=W/CONFIG.sizes[S.size][0],mg=S.side*pm,bx=mg,by=S.top*pm,bw=W-2*mg,bh=S.ph*H,p=S.photos[m];
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.beginPath();ctx.rect(bx,by,bw,bh);ctx.clip();
+  if(p){const g=fit(p,bw,bh);ctx.drawImage(p.img,bx-(g.dw-bw)*p.px,by-(g.dh-bh)*p.py,g.dw,g.dh)}
+  else{ctx.fillStyle="#e3e8ec";ctx.fillRect(bx,by,bw,bh);ctx.fillStyle="#6b7885";ctx.font=`${3.2*k}px "Source Sans 3",sans-serif`;ctx.textAlign="center";ctx.fillText(tc("noPhoto"),W/2,by+bh/2)}
+  ctx.restore();
+  if(hits)hits.photo={x:bx,y:by,w:bw,h:bh};
+  const ty=by+bh+9*k;
+  ctx.fillStyle=S.color;ctx.textAlign="left";ctx.font=`700 ${8*k}px "${S.font}",serif`;ctx.fillText(tc("months")[m],mg,ty);
+  ctx.textAlign="right";ctx.font=`400 ${5*k}px "${S.font}",serif`;ctx.fillText(S.year,W-mg,ty);
+  const cw=(W-2*mg)/7,hy=ty+4*k,gy=hy+5*k,ch=(H-7*k-gy)/6;
+  if(hits){hits.cw=cw;hits.ch=ch;hits.k=k}
+  ctx.textAlign="center";
+  tc("week").forEach((w,i)=>{ctx.font=`${i===6?700:400} ${2.6*k}px "${S.font}",serif`;ctx.fillText(w,mg+cw*(i+.5),hy+3.6*k)});
+  ctx.strokeStyle="#d5dbe0";ctx.lineWidth=.15*k;
+  for(let r=0;r<=6;r++){ctx.beginPath();ctx.moveTo(mg,gy+r*ch);ctx.lineTo(W-mg,gy+r*ch);ctx.stroke()}
+  const first=(new Date(S.year,m,1).getDay()+6)%7,n=new Date(S.year,m+1,0).getDate();
+  for(let d=1;d<=n;d++){
+    const i=first+d-1,x=mg+(i%7)*cw,y=gy+Math.floor(i/7)*ch,ev=eventsFor(m,d),c=ev.length?CONFIG.types[ev[0].type].color:null;
+    if(c){ctx.fillStyle=c+"22";ctx.fillRect(x,y,cw,ch)}
+    ctx.textAlign="left";ctx.fillStyle=c||"#1c2733";ctx.font=`${i%7===6||isHol(m,d)?700:400} ${2.7*k}px "${S.font}",serif`;ctx.fillText(d,x+1.2*k,y+3.1*k);
+    if(ev.length){
+      const o=cellText(ctx,ev[0].text+(ev.length>1?" +":""),k,cw-2.4*k,ch-3.7*k);
+      ctx.font=`400 ${o.size*k}px "Source Sans 3",sans-serif`;ctx.textAlign="left";
+      o.lines.forEach((l,j)=>ctx.fillText(l,x+1.2*k,y+ch-.6*k-(o.lines.length-1-j)*o.size*k*1.1));
+    }
+    if(hits)hits.cells.push({x,y,w:cw,h:ch,d});
+  }
+}
+
+/* === PREVISUALITZACIÓ === */
+const cv=$("cv"),cx=cv.getContext("2d");let hits={cells:[]};
+const fonts=()=>Promise.all([`700 20px "${S.font}"`,`400 20px "${S.font}"`,`400 20px "Source Sans 3"`].map(f=>document.fonts.load(f)));
+function paint(){const[mw,mh]=CONFIG.sizes[S.size];cv.width=900;cv.height=Math.round(900*mh/mw);cv.style.width=`min(100%,560px,${(80*mw/mh).toFixed(1)}vh)`;hits={cells:[]};draw(cx,cv.width,cv.height,S.month,hits);updTextInfo()}
+async function render(){await fonts();paint();const p=S.photos[S.month];$("zoom").value=p?p.zoom:1;$("zoom").disabled=!p}
+
+function buildTabs(){const bar=$("tabs");bar.innerHTML="";t("months").forEach((n,i)=>{const b=document.createElement("button");b.type="button";b.textContent=n.slice(0,3);b.title=n;b.setAttribute("aria-pressed",i===S.month);b.onclick=()=>{S.month=i;buildTabs();render()};bar.appendChild(b)})}
+
+/* arrossegar la foto / clicar un dia */
+let drag=null;const inBox=(b,x,y)=>b&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h;
+const pos=e=>{const r=cv.getBoundingClientRect(),s=cv.width/r.width;return[(e.clientX-r.left)*s,(e.clientY-r.top)*s]};
+cv.addEventListener("pointerdown",e=>{const[x,y]=pos(e);drag={x,y,lx:x,ly:y,moved:0};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{
+  if(!drag)return;const[x,y]=pos(e),p=S.photos[S.month];
+  drag.moved+=Math.abs(x-drag.lx)+Math.abs(y-drag.ly);
+  if(p&&inBox(hits.photo,drag.x,drag.y)){
+    const b=hits.photo,g=fit(p,b.w,b.h);
+    if(g.dw>b.w)p.px=Math.min(1,Math.max(0,p.px-(x-drag.lx)/(g.dw-b.w)));
+    if(g.dh>b.h)p.py=Math.min(1,Math.max(0,p.py-(y-drag.ly)/(g.dh-b.h)));
+    paint();
+  }
+  drag.lx=x;drag.ly=y;
+});
+cv.addEventListener("pointerup",()=>{
+  if(drag&&drag.moved<6){const c=hits.cells.find(c=>inBox(c,drag.x,drag.y));
+    if(c){$("dDate").value=`${S.year}-${pad(S.month+1)}-${pad(c.d)}`;$("dText").focus()}}
+  drag=null;
+});
+
+cv.addEventListener("pointercancel",()=>{drag=null});
+const frameTxt=()=>{const on=cv.classList.contains("framing");$("frame").textContent=t(on?"frameOn":"frameOff");$("frame").setAttribute("aria-pressed",on)};
+$("frame").onclick=()=>{cv.classList.toggle("framing");frameTxt()};
+
+/* === FOTOS === */
+async function loadPhoto(f){return{img:await createImageBitmap(f),name:f.name,zoom:1,px:.5,py:.5}}
+function listPhotos(){
+  const ul=$("photos");ul.innerHTML="";
+  S.photos.forEach((p,i)=>{
+    if(!p)return;
+    const li=document.createElement("li"),pick=document.createElement("button"),th=document.createElement("canvas"),tx=document.createElement("span"),del=document.createElement("button");
+    th.width=th.height=44;const g=th.getContext("2d"),sc=Math.max(44/p.img.width,44/p.img.height);
+    g.drawImage(p.img,(44-p.img.width*sc)/2,(44-p.img.height*sc)/2,p.img.width*sc,p.img.height*sc);
+    tx.textContent=`${t("months")[i]}: ${p.name}`;
+    pick.type="button";pick.className="pick";pick.append(th,tx);
+    pick.onclick=()=>{S.month=i;buildTabs();render()};
+    del.type="button";del.className="alt";del.textContent=t("del");del.setAttribute("aria-label",`${t("del")} ${t("months")[i]}`);
+    del.onclick=()=>{S.photos[i]=null;listPhotos();render()};
+    li.append(pick,del);ul.appendChild(li);
+  });
+}
+$("files").onchange=async e=>{
+  const fl=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0,12);
+  let ok=0;
+  for(let i=0;i<fl.length;i++){try{S.photos[i]=await loadPhoto(fl[i]);ok++}catch(err){status(t("readErr",fl[i].name))}}
+  if(ok)status(t("loaded",ok));
+  e.target.value="";listPhotos();render();
+};
+$("one").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{S.photos[S.month]=await loadPhoto(f);listPhotos();render()}catch(err){status(t("readErr1"))}e.target.value=""};
+$("zoom").oninput=e=>{const p=S.photos[S.month];if(p){p.zoom=+e.target.value;paint()}};
+
+/* === DIES MARCATS === */
+function listDays(){
+  const ul=$("days");ul.innerHTML="";
+  [...S.days].sort((a,b)=>a.date.slice(5).localeCompare(b.date.slice(5))).forEach(ev=>{
+    const[y,mo,da]=ev.date.split("-"),li=document.createElement("li"),s=document.createElement("span"),b=document.createElement("button");
+    li.style.setProperty("--c",CONFIG.types[ev.type].color);
+    s.textContent=`${da}/${mo}${ev.yearly?"":"/"+y} · ${ev.text}`;
+    b.type="button";b.textContent=t("del");b.setAttribute("aria-label",`${t("del")} ${ev.text}`);
+    b.onclick=()=>{S.days=S.days.filter(x=>x!==ev);save();listDays();render()};
+    li.append(s,b);ul.appendChild(li);
+  });
+}
+$("dAdd").onclick=()=>{
+  const date=$("dDate").value,text=$("dText").value.trim();
+  if(!date||!text){status(t("needDT"));return}
+  S.days.push({date,text,type:$("dType").value,yearly:$("dYearly").checked});
+  $("dText").value="";status(t("added"));save();listDays();render();
+};
+$("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S.days,null,1)],{type:"application/json"}));a.download="dies-marcats.json";a.click()};
+$("imp").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d))throw 0;S.days=d.filter(x=>x.date&&x.text&&CONFIG.types[x.type]);save();listDays();render();status(t("impOk"))}catch(err){status(t("impBad"))}};
+
+/* === PDF I CORREU === */
+async function makePdf(){
+  const[mw,mh]=CONFIG.sizes[S.size],dpi=S.size==="A4"?300:250,W=Math.round(mw/25.4*dpi),H=Math.round(mh/25.4*dpi);
+  const pdf=new window.jspdf.jsPDF({unit:"mm",format:[mw,mh],orientation:"portrait"});
+  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  await fonts();
+  for(let m=0;m<12;m++){
+    status(t("prep",m+1));await new Promise(r=>setTimeout(r,20));
+    draw(x,W,H,m);if(m)pdf.addPage([mw,mh],"portrait");
+    pdf.addImage(c.toDataURL("image/jpeg",.92),"JPEG",0,0,mw,mh);
+  }
+  return pdf;
+}
+async function exportPdf(thenMail){
+  const missing=S.photos.map((p,i)=>p?null:t("months")[i]).filter(Boolean);
+  if(missing.length&&!confirm(t("missing",missing.join(", "))))return;
+  try{
+    const pdf=await makePdf();pdf.save(`calendari-${S.year}.pdf`);status(t("pdfDone"));
+    if(thenMail){
+      const body=t("body",S.year,S.size);
+      setTimeout(()=>{location.href=`mailto:${CONFIG.printerEmail}?subject=${encodeURIComponent(t("subject")+" "+S.year)}&body=${encodeURIComponent(body)}`},600);
+      status(t("mailOpen"));
+    }
+  }catch(err){status(t("pdfFail"))}
+}
+$("pdf").onclick=()=>exportPdf(false);
+$("mail").onclick=()=>exportPdf(true);
+
+/* === SELECTOR D'IDIOMA DE LA WEB (banderes) === */
+const UI_LANGS={ca:"Català",es:"Castellano",en:"English"};
+const FLAGS={
+ ca:'<svg viewBox="0 0 27 18" aria-hidden="true"><rect width="27" height="18" fill="#fcdd09"/><path d="M0 3h27M0 7h27M0 11h27M0 15h27" stroke="#da121a" stroke-width="2"/></svg>',
+ es:'<svg viewBox="0 0 27 18" aria-hidden="true"><rect width="27" height="18" fill="#aa151b"/><rect y="4.5" width="27" height="9" fill="#f1bf00"/></svg>',
+ en:'<svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><clipPath id="ukS"><path d="M0 0v30h60V0z"/></clipPath><clipPath id="ukT"><path d="M30 15h30v15zv15H0zH0V15zV0h30z"/></clipPath><g clip-path="url(#ukS)"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#ukT)" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></g></svg>'
+};
+function buildFlags(){
+  const g=$("ui");g.innerHTML="";
+  Object.keys(UI_LANGS).forEach(k=>{
+    const b=document.createElement("button");
+    b.type="button";b.className="flag";b.dataset.lang=k;b.lang=k;
+    b.title=UI_LANGS[k];b.setAttribute("aria-label",UI_LANGS[k]);
+    b.innerHTML=FLAGS[k];
+    b.onclick=()=>{S.ui=k;save();applyLang()};
+    g.appendChild(b);
+  });
+}
+function markFlags(){document.querySelectorAll("#ui .flag").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===S.ui))}
+
+/* === ARRANC === */
+$("font").innerHTML=CONFIG.fonts.map(f=>`<option>${f}</option>`).join("");
+$("year").value=S.year;$("size").value=S.size;$("font").value=S.font;$("color").value=S.color;$("lang").value=S.lang;buildFlags();$("hOn").checked=!!S.hol;$("dText").maxLength=CONFIG.maxText;
+$("year").onchange=e=>{S.year=+e.target.value;save();holInfo();render()};
+$("size").onchange=e=>{S.size=e.target.value;syncBox();save();render()};
+$("font").onchange=e=>{S.font=e.target.value;save();render()};
+function tint(){
+  const h=S.color,r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16),st=document.documentElement.style;
+  const ink=(0.299*r+0.587*g+0.114*b)/255>0.6?"#1c2733":"#fff";
+  st.setProperty("--head",h);st.setProperty("--head-ink",ink);st.setProperty("--accent",h);st.setProperty("--accent-ink",ink);
+}
+$("color").oninput=e=>{S.color=e.target.value;save();tint();paint()};
+function applyLang(){
+  document.documentElement.lang=S.ui;document.title=t("tabTitle");markFlags();
+  document.querySelectorAll("[data-aria]").forEach(el=>el.setAttribute("aria-label",t(el.dataset.aria)));
+  $("credit").textContent=t("credit",CONFIG.author);
+  $("boxHint").textContent=t("boxHint",CONFIG.frame.minSide,CONFIG.frame.minTop);
+  $("lic").textContent=t("license");$("lic").href=`https://creativecommons.org/licenses/by-nc-sa/4.0/deed.${S.ui}`;
+  $("issues").textContent=t("issues");$("issues").href=CONFIG.repoUrl+"/issues";
+  const cb=$("contactBtn");if(cb)cb.textContent=t("contact");
+  fillHelp();
+  holInfo();
+  document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+  document.querySelectorAll("[data-ph]").forEach(el=>el.placeholder=t(el.dataset.ph));
+  const sel=$("dType").value;
+  $("dType").innerHTML=Object.keys(CONFIG.types).map(k=>`<option value="${k}">${t("types")[k]}</option>`).join("");
+  if(sel)$("dType").value=sel;
+  frameTxt();buildTabs();listDays();listPhotos();render();
+}
+$("lang").onchange=e=>{S.lang=e.target.value;save();render()};
+$("contactBtn").onclick=()=>{const a=CONFIG.contact.join("@"),l=document.createElement("a");l.href="mailto:"+a;l.textContent=a;$("contact").replaceChildren(l)};
+$("helpBtn").onclick=()=>{fillHelp();$("help").showModal()};
+$("helpClose").onclick=()=>$("help").close();
+$("help").addEventListener("click",e=>{if(e.target===$("help"))$("help").close()});
+$("rSide").oninput=e=>{S.side=+e.target.value;boxChanged()};
+$("rTop").oninput=e=>{S.top=+e.target.value;boxChanged()};
+$("rH").oninput=e=>{S.ph=+e.target.value/CONFIG.sizes[S.size][1];boxChanged()};
+$("boxReset").onclick=()=>{S.side=15;S.top=15;S.ph=.5;boxChanged()};
+if(CONFIG.logo){const l=$("logo");l.onerror=()=>{l.hidden=true};l.src=CONFIG.logo;l.hidden=false}
+if(CONFIG.favicon){let l=document.querySelector('link[rel~="icon"]');if(!l){l=document.createElement("link");l.rel="icon";document.head.appendChild(l)}l.href=CONFIG.favicon}
+$("hOn").onchange=e=>{S.hol=e.target.checked;save();holInfo();paint()};
+$("hReg").onchange=e=>{S.reg=e.target.value;save();holInfo();paint()};
+$("dText").oninput=updTextInfo;
+fetch("festius.json").then(r=>r.ok?r.json():Promise.reject()).then(d=>{FEST=d;$("hReg").innerHTML=Object.entries(d.regions).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");if(!d.regions[S.reg])S.reg=Object.keys(d.regions)[0];$("hReg").value=S.reg;holInfo();paint()}).catch(()=>{FEST=false;holInfo()});
+tint();syncBox();applyLang();
+</script>
+  <div id="cookie-banner" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#222;color:#fff;padding:14px 16px;font:14px/1.4 sans-serif;">
+  Utilitzem cookies per a millorar la web.
+  <button id="cb-accept" style="margin-left:12px;">Accepte</button>
+  <button id="cb-reject" style="margin-left:6px;">Rebutge</button>
+</div>
+
+<script>
+  var GA_ID = 'G-FMGQ07N9SP';       // canvia'l pel teu ID de GA4
+  var CLARITY_ID = 'zufchf7q75';    // el teu projecte de Clarity
+  var analyticsLoaded = false;
+  var banner = document.getElementById('cookie-banner');
+
+  function getChoice() { try { return localStorage.getItem('consent_analytics'); } catch (e) { return null; } }
+  function setChoice(v) { try { localStorage.setItem('consent_analytics', v); } catch (e) {} }
+
+  function deleteAnalyticsCookies() {
+    document.cookie.split(';').forEach(function (c) {
+      var n = c.split('=')[0].trim();
+      if (n === '_ga' || n.indexOf('_ga_') === 0 || n === '_clck' || n === '_clsk') {
+        var caducat = '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+        document.cookie = n + caducat;
+        document.cookie = n + caducat + '; domain=' + location.hostname;
+      }
+    });
+  }
+
+  function loadAnalytics() {
+    window['ga-disable-' + GA_ID] = false;
+    if (analyticsLoaded) {
+      if (window.clarity) window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
+      return;
+    }
+    analyticsLoaded = true;
+    // Google Analytics 4
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function(){ dataLayer.push(arguments); };
+    gtag('js', new Date());
+    gtag('config', GA_ID);
+
+    // Microsoft Clarity
+    (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", CLARITY_ID);
+    window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
+  }
+
+  function revokeAnalytics() {
+    window['ga-disable-' + GA_ID] = true;
+    if (window.clarity) window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' });
+    deleteAnalyticsCookies();
+  }
+
+  // Torna a mostrar el bàner sense recarregar la pàgina (així no es perden les fotos)
+  function reopenCookies() {
+    try { localStorage.removeItem('consent_analytics'); } catch (e) {}
+    revokeAnalytics();
+    banner.style.display = 'block';
+  }
+
+  var choice = getChoice();
+  if (choice === 'yes') { loadAnalytics(); }
+  else if (!choice) { banner.style.display = 'block'; }
+
+  document.getElementById('cb-accept').onclick = function () {
+    setChoice('yes'); banner.style.display = 'none'; loadAnalytics();
+  };
+  document.getElementById('cb-reject').onclick = function () {
+    setChoice('no'); banner.style.display = 'none';
+    if (analyticsLoaded) revokeAnalytics();
+  };
+</script>
+</body>
+</html>
