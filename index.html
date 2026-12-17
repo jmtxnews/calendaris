@@ -1,19 +1,6 @@
 <!DOCTYPE html>
 <html lang="ca">
 <head>
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MGZZ7ZX2"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
-  <script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "zufchf7q75");
-</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Calendari amb les teues fotos</title>
@@ -411,6 +398,51 @@ $("hReg").onchange=e=>{S.reg=e.target.value;save();holInfo();paint()};
 $("dText").oninput=updTextInfo;
 fetch("festius.json").then(r=>r.ok?r.json():Promise.reject()).then(d=>{FEST=d;$("hReg").innerHTML=Object.entries(d.regions).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");if(!d.regions[S.reg])S.reg=Object.keys(d.regions)[0];$("hReg").value=S.reg;holInfo();paint()}).catch(()=>{FEST=false;holInfo()});
 tint();syncBox();applyLang();
+</script>
+  <div id="cookie-banner" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#222;color:#fff;padding:14px 16px;font:14px/1.4 sans-serif;">
+  Utilitzem cookies analítiques (Google Analytics i Microsoft Clarity) per a millorar la web.
+  <button id="cb-accept" style="margin-left:12px;">Accepte</button>
+  <button id="cb-reject" style="margin-left:6px;">Rebutge</button>
+</div>
+
+<script>
+  var GA_ID = 'G-XXXXXXXXXX';       // canvia'l pel teu ID de GA4
+  var CLARITY_ID = 'zufchf7q75';    // el teu projecte de Clarity
+
+  function loadAnalytics() {
+    // Google Analytics 4
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function(){ dataLayer.push(arguments); };
+    gtag('js', new Date());
+    gtag('config', GA_ID);
+
+    // Microsoft Clarity
+    (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", CLARITY_ID);
+    window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
+  }
+
+  var banner = document.getElementById('cookie-banner');
+  var choice = localStorage.getItem('consent_analytics');
+  if (choice === 'yes') { loadAnalytics(); }
+  else if (!choice) { banner.style.display = 'block'; }
+
+  document.getElementById('cb-accept').onclick = function () {
+    localStorage.setItem('consent_analytics', 'yes');
+    banner.style.display = 'none';
+    loadAnalytics();
+  };
+  document.getElementById('cb-reject').onclick = function () {
+    localStorage.setItem('consent_analytics', 'no');
+    banner.style.display = 'none';
+  };
 </script>
 </body>
 </html>
