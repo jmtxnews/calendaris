@@ -1,12 +1,6 @@
 <!DOCTYPE html>
 <html lang="ca">
 <head>
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NL6KH4ZP"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Calendaris amb les teues fotos</title>
@@ -33,9 +27,7 @@
     </a>
   </div>
 </main>
-<footer><p class="links"><span id="credit"></span><span id="contact"><button id="contactBtn" type="button" class="linkbtn"></button></span></p>
-<p class="links"><a href="legal.html#avis-legal">Avís legal</a><a href="legal.html#privacitat">Privacitat</a><a href="legal.html#cookies">Cookies</a><a href="#" onclick="reopenCookies(); return false;">Configurar cookies</a></p>
-</footer>
+<footer></footer>
 <script src="shared/site.js"></script>
 <script src="shared/i18n.js"></script>
 <script src="shared/flags.js"></script>
@@ -66,14 +58,12 @@ function applyLang(){
   document.querySelectorAll("#ui .flag").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===ui));
   document.querySelectorAll("[data-aria]").forEach(el=>el.setAttribute("aria-label",t(el.dataset.aria)));
   document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
-  $("credit").textContent=t("credit");
-  $("contactBtn").textContent=t("contact");
 }
-$("contactBtn").onclick=()=>{const a=SITE.contact.join("@"),l=document.createElement("a");l.href="mailto:"+a;l.textContent=a;$("contact").replaceChildren(l)};
 if(SITE.logo){const l=$("logo");l.onerror=()=>{l.hidden=true};l.src=SITE.base+SITE.logo;l.hidden=false}
 if(SITE.favicon){const l=document.createElement("link");l.rel="icon";l.href=SITE.base+SITE.favicon;document.head.appendChild(l)}
 buildFlags();applyLang();
 </script>
+<script src="shared/footer.js"></script>
 <script src="shared/consent.js"></script>
 </body>
 </html>
