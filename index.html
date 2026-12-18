@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Calendaris amb les teues fotos</title>
-<meta name="description" content="Dissenya un calendari de paret o de sobretaula amb les teues fotos i nosaltrers ens encarreguem de la impressió i l'enquadernació.">
+<meta name="description" content="Dissenya un calendari de paret o de sobretaula amb les teues fotos i descarrega'l en PDF o encarrega'n la impressió i l'enquadernació.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;700&display=swap" rel="stylesheet">
@@ -23,13 +23,13 @@
     <a class="choice" href="paret/">
       <div class="art" aria-hidden="true"><div class="sheet wall"><div class="ph"></div><div class="gr"></div></div></div>
       <h3 data-i18n="wall"></h3><p data-i18n="wallD"></p>
-      <ul class="specs"><li data-i18n="wS1"></li><li data-i18n="wS2"></li><li data-i18n="wS3"></li></ul>
+      <ul class="specs"><li data-i18n="wS1"></li><li data-i18n="wS2"></li><li data-i18n="wS3"></li><li data-i18n="wS4"></li></ul>
       <span class="btn" data-i18n="wallGo"></span>
     </a>
     <a class="choice" href="sobretaula/">
       <div class="art" aria-hidden="true"><div class="sheet desk"><div class="ph"></div><div class="gr"></div></div></div>
       <h3 data-i18n="desk"></h3><p data-i18n="deskD"></p>
-      <ul class="specs"><li data-i18n="dS1"></li><li data-i18n="dS2"></li><li data-i18n="dS3"></li></ul>
+      <ul class="specs"><li data-i18n="dS1"></li><li data-i18n="dS2"></li><li data-i18n="dS3"></li><li data-i18n="dS4"></li></ul>
       <span class="btn" data-i18n="deskGo"></span>
     </a>
   </div>
@@ -53,19 +53,19 @@
 <script>
 const $=id=>document.getElementById(id);
 const P={
-ca:{title:"Calendaris amb les teues fotos",heroTitle:"Un calendari fet amb les teues millors fotos",lead:"Dissenya en pocs minuts un calendari personalitzat amb les teues fotos, els dies que t'importen i una portada al teu gust. Quan estiga a punt, nosaltres l'imprimim i l'enquadernem i te'l fem arribar.",
- wall:"Calendari de paret",wallD:"Una foto gran i el calendari del mes en cada full, per a penjar a la paret.",wS1:"Formats A4 i A3",wS2:"12 fotos, una per mes",wS3:"Festius i dies assenyalats",wallGo:"Dissenya el de paret",
- desk:"Calendari de sobretaula",deskD:"Una portada amb el teu text i un full per mes amb la seua foto, per a posar damunt la taula.",dS1:"Formats 20×20 i 23×10 cm",dS2:"Portada personalitzable + 12 fotos",dS3:"Festius i dies assenyalats",deskGo:"Dissenya el de sobretaula",
+ca:{title:"Calendaris amb les teues fotos",heroTitle:"Un calendari fet amb les teues millors fotos",lead:"Dissenya en pocs minuts un calendari personalitzat amb les teues fotos, els dies que t'importen i una portada al teu gust. Quan estiga a punt, el pots descarregar en PDF o encarregar-nos que l'imprimim i l'enquadernem.",
+ wall:"Calendari de paret",wallD:"Una foto gran i el calendari del mes en cada full, per a penjar a la paret.",wS1:"Formats A4 i A3",wS2:"12 fotos, una per mes",wS3:"Enquadernat amb wire-o i penjador",wS4:"Festius i dies assenyalats",wallGo:"Dissenya el de paret",
+ desk:"Calendari de sobretaula",deskD:"Una portada amb el teu text i un full per mes amb la seua foto, per a posar damunt la taula.",dS1:"Formats 20×20 i 23×10 cm",dS2:"Portada personalitzable + 12 fotos",dS3:"Enquadernat amb wire-o i suport de cartró",dS4:"Festius i dies assenyalats",deskGo:"Dissenya el de sobretaula",
  how:"Com funciona",s1t:"Tria el calendari",s1d:"Decidix si el vols de paret o de sobretaula i el format que millor et vinga.",s2t:"Personalitza'l",s2d:"Puja les teues fotos, marca els dies que t'importen i tria el color, la tipografia i l'idioma.",s3t:"Descarrega'l o encarrega'l",s3d:"Descarrega el PDF o envia'ns-el: nosaltres l'imprimim i l'enquadernem.",
  trustT:"Les teues fotos són teues",trustD:"El calendari es crea al teu dispositiu: les fotos no es pugen a cap servidor ni cal registrar-se. Només ens les envies si decidixes encarregar la impressió."},
-es:{title:"Calendarios con tus fotos",heroTitle:"Un calendario hecho con tus mejores fotos",lead:"Diseña en pocos minutos un calendario personalizado con tus fotos, los días que te importan y una portada a tu gusto. Cuando esté listo, nosotros nos encargamos de imprimirlo, encuadernarlo y hacértelo llegar.",
- wall:"Calendario de pared",wallD:"Una foto grande y el calendario del mes en cada hoja, para colgar en la pared.",wS1:"Formatos A4 y A3",wS2:"12 fotos, una por mes",wS3:"Festivos y días señalados",wallGo:"Diseña el de pared",
- desk:"Calendario de sobremesa",deskD:"Una portada con tu texto y una hoja por mes con su foto, para colocar sobre la mesa.",dS1:"Formatos 20×20 y 23×10 cm",dS2:"Portada personalizable + 12 fotos",dS3:"Festivos y días señalados",deskGo:"Diseña el de sobremesa",
+es:{title:"Calendarios con tus fotos",heroTitle:"Un calendario hecho con tus mejores fotos",lead:"Diseña en pocos minutos un calendario personalizado con tus fotos, los días que te importan y una portada a tu gusto. Cuando esté listo, puedes descargarlo en PDF o encargarnos que lo imprimamos y lo encuadernemos.",
+ wall:"Calendario de pared",wallD:"Una foto grande y el calendario del mes en cada hoja, para colgar en la pared.",wS1:"Formatos A4 y A3",wS2:"12 fotos, una por mes",wS3:"Encuadernado con wire-o y colgador",wS4:"Festivos y días señalados",wallGo:"Diseña el de pared",
+ desk:"Calendario de sobremesa",deskD:"Una portada con tu texto y una hoja por mes con su foto, para colocar sobre la mesa.",dS1:"Formatos 20×20 y 23×10 cm",dS2:"Portada personalizable + 12 fotos",dS3:"Encuadernado con wire-o y soporte de cartón",dS4:"Festivos y días señalados",deskGo:"Diseña el de sobremesa",
  how:"Cómo funciona",s1t:"Elige el calendario",s1d:"Decide si lo quieres de pared o de sobremesa y el formato que mejor te venga.",s2t:"Personalízalo",s2d:"Sube tus fotos, marca los días que te importan y elige el color, la tipografía y el idioma.",s3t:"Descárgalo o encárgalo",s3d:"Descarga el PDF o envíanoslo: nosotros lo imprimimos y lo encuadernamos.",
  trustT:"Tus fotos son tuyas",trustD:"El calendario se crea en tu dispositivo: las fotos no se suben a ningún servidor ni hace falta registrarse. Solo nos las envías si decides encargar la impresión."},
 en:{title:"Calendars with your photos",heroTitle:"A calendar made from your best photos",lead:"Design a personalised calendar in a few minutes, with your photos, the dates that matter to you and a cover you like. When it is ready, download it as a PDF or ask us to print and bind it for you.",
- wall:"Wall calendar",wallD:"A large photo and the month's calendar on every sheet, to hang on the wall.",wS1:"A4 and A3 formats",wS2:"12 photos, one per month",wS3:"Holidays and marked days",wallGo:"Design the wall one",
- desk:"Desk calendar",deskD:"A cover with your own text and one sheet per month with its photo, to stand on your desk.",dS1:"20×20 and 23×10 cm formats",dS2:"Customisable cover + 12 photos",dS3:"Holidays and marked days",deskGo:"Design the desk one",
+ wall:"Wall calendar",wallD:"A large photo and the month's calendar on every sheet, to hang on the wall.",wS1:"A4 and A3 formats",wS2:"12 photos, one per month",wS3:"Wire-o bound, with a hanger",wS4:"Holidays and marked days",wallGo:"Design the wall one",
+ desk:"Desk calendar",deskD:"A cover with your own text and one sheet per month with its photo, to stand on your desk.",dS1:"20×20 and 23×10 cm formats",dS2:"Customisable cover + 12 photos",dS3:"Wire-o bound, with a cardboard stand",dS4:"Holidays and marked days",deskGo:"Design the desk one",
  how:"How it works",s1t:"Choose your calendar",s1d:"Decide whether you want a wall or a desk calendar, and the format that suits you best.",s2t:"Make it yours",s2d:"Upload your photos, mark the dates that matter to you and pick the colour, typeface and language.",s3t:"Download it or order it",s3d:"Download the PDF or send it to us: we print and bind it.",
  trustT:"Your photos stay yours",trustD:"The calendar is made on your device: photos are never uploaded to a server and no sign-up is needed. You only send them to us if you decide to order a print."}
 };
