@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Calendaris amb les teues fotos</title>
-<meta name="description" content="Crea el teu calendari de paret o de sobretaula amb les teues fotos i descarrega'l en PDF o envia'l a imprimir.">
+<meta name="description" content="Dissenya un calendari de paret o de sobretaula amb les teues fotos i descarrega'l en PDF o encarrega'n la impressió i l'enquadernació.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;700&display=swap" rel="stylesheet">
@@ -15,17 +15,36 @@
   <div class="hdr"><div id="ui" class="flags" role="group" data-aria="uiLang"></div></div>
 </header>
 <main class="portal">
-  <p class="lead" data-i18n="lead"></p>
+  <section class="hero">
+    <h2 data-i18n="heroTitle"></h2>
+    <p class="lead" data-i18n="lead"></p>
+  </section>
   <div class="choices">
     <a class="choice" href="paret/">
       <div class="art" aria-hidden="true"><div class="sheet wall"><div class="ph"></div><div class="gr"></div></div></div>
-      <h2 data-i18n="wall"></h2><p data-i18n="wallD"></p><span class="btn" data-i18n="go"></span>
+      <h3 data-i18n="wall"></h3><p data-i18n="wallD"></p>
+      <ul class="specs"><li data-i18n="wS1"></li><li data-i18n="wS2"></li><li data-i18n="wS3"></li></ul>
+      <span class="btn" data-i18n="wallGo"></span>
     </a>
     <a class="choice" href="sobretaula/">
       <div class="art" aria-hidden="true"><div class="sheet desk"><div class="ph"></div><div class="gr"></div></div></div>
-      <h2 data-i18n="desk"></h2><p data-i18n="deskD"></p><span class="btn" data-i18n="go"></span>
+      <h3 data-i18n="desk"></h3><p data-i18n="deskD"></p>
+      <ul class="specs"><li data-i18n="dS1"></li><li data-i18n="dS2"></li><li data-i18n="dS3"></li></ul>
+      <span class="btn" data-i18n="deskGo"></span>
     </a>
   </div>
+  <section class="sec">
+    <h2 data-i18n="how"></h2>
+    <ol class="steps">
+      <li><span class="n" aria-hidden="true">1</span><h3 data-i18n="s1t"></h3><p data-i18n="s1d"></p></li>
+      <li><span class="n" aria-hidden="true">2</span><h3 data-i18n="s2t"></h3><p data-i18n="s2d"></p></li>
+      <li><span class="n" aria-hidden="true">3</span><h3 data-i18n="s3t"></h3><p data-i18n="s3d"></p></li>
+    </ol>
+  </section>
+  <section class="trust">
+    <h2 data-i18n="trustT"></h2>
+    <p data-i18n="trustD"></p>
+  </section>
 </main>
 <footer></footer>
 <script src="shared/site.js"></script>
@@ -34,9 +53,21 @@
 <script>
 const $=id=>document.getElementById(id);
 const P={
-ca:{title:"Calendaris amb les teues fotos",lead:"Tria el tipus de calendari, puja les teues fotos i descarrega el PDF o envia'l a l'impressor.",wall:"Calendari de paret",wallD:"12 fotos, una per mes, en A4 o A3.",desk:"Calendari de sobretaula",deskD:"Portada amb el teu text i 12 fotos, una per mes, en 23×10 o 20×20 cm.",go:"Crea el calendari"},
-es:{title:"Calendarios con tus fotos",lead:"Elige el tipo de calendario, sube tus fotos y descarga el PDF o envíalo a la imprenta.",wall:"Calendario de pared",wallD:"12 fotos, una por mes, en A4 o A3.",desk:"Calendario de sobremesa",deskD:"Portada con tu texto y 12 fotos, una por mes, en 23×10 o 20×20 cm.",go:"Crea el calendario"},
-en:{title:"Calendars with your photos",lead:"Choose the type of calendar, upload your photos and download the PDF or send it to the printer.",wall:"Wall calendar",wallD:"12 photos, one per month, in A4 or A3.",desk:"Desk calendar",deskD:"Cover with your own text and 12 photos, one per month, in 23×10 or 20×20 cm.",go:"Create the calendar"}
+ca:{title:"Calendaris amb les teues fotos",heroTitle:"Un calendari fet amb les teues millors fotos",lead:"Dissenya en pocs minuts un calendari personalitzat amb les teues fotos, els dies que t'importen i una portada al teu gust. Quan estiga a punt, el pots descarregar en PDF o encarregar-nos que l'imprimim i l'enquadernem.",
+ wall:"Calendari de paret",wallD:"Una foto gran i el calendari del mes en cada full, per a penjar a la paret.",wS1:"Formats A4 i A3",wS2:"12 fotos, una per mes",wS3:"Festius i dies assenyalats",wallGo:"Dissenya el de paret",
+ desk:"Calendari de sobretaula",deskD:"Una portada amb el teu text i un full per mes amb la seua foto, per a posar damunt la taula.",dS1:"Formats 20×20 i 23×10 cm",dS2:"Portada personalitzable + 12 fotos",dS3:"Festius i dies assenyalats",deskGo:"Dissenya el de sobretaula",
+ how:"Com funciona",s1t:"Tria el calendari",s1d:"Decidix si el vols de paret o de sobretaula i el format que millor et vinga.",s2t:"Personalitza'l",s2d:"Puja les teues fotos, marca els dies que t'importen i tria el color, la tipografia i l'idioma.",s3t:"Descarrega'l o encarrega'l",s3d:"Descarrega el PDF o envia'ns-el: nosaltres l'imprimim i l'enquadernem.",
+ trustT:"Les teues fotos són teues",trustD:"El calendari es crea al teu dispositiu: les fotos no es pugen a cap servidor ni cal registrar-se. Només ens les envies si decidixes encarregar la impressió."},
+es:{title:"Calendarios con tus fotos",heroTitle:"Un calendario hecho con tus mejores fotos",lead:"Diseña en pocos minutos un calendario personalizado con tus fotos, los días que te importan y una portada a tu gusto. Cuando esté listo, puedes descargarlo en PDF o encargarnos que lo imprimamos y lo encuadernemos.",
+ wall:"Calendario de pared",wallD:"Una foto grande y el calendario del mes en cada hoja, para colgar en la pared.",wS1:"Formatos A4 y A3",wS2:"12 fotos, una por mes",wS3:"Festivos y días señalados",wallGo:"Diseña el de pared",
+ desk:"Calendario de sobremesa",deskD:"Una portada con tu texto y una hoja por mes con su foto, para colocar sobre la mesa.",dS1:"Formatos 20×20 y 23×10 cm",dS2:"Portada personalizable + 12 fotos",dS3:"Festivos y días señalados",deskGo:"Diseña el de sobremesa",
+ how:"Cómo funciona",s1t:"Elige el calendario",s1d:"Decide si lo quieres de pared o de sobremesa y el formato que mejor te venga.",s2t:"Personalízalo",s2d:"Sube tus fotos, marca los días que te importan y elige el color, la tipografía y el idioma.",s3t:"Descárgalo o encárgalo",s3d:"Descarga el PDF o envíanoslo: nosotros lo imprimimos y lo encuadernamos.",
+ trustT:"Tus fotos son tuyas",trustD:"El calendario se crea en tu dispositivo: las fotos no se suben a ningún servidor ni hace falta registrarse. Solo nos las envías si decides encargar la impresión."},
+en:{title:"Calendars with your photos",heroTitle:"A calendar made from your best photos",lead:"Design a personalised calendar in a few minutes, with your photos, the dates that matter to you and a cover you like. When it is ready, download it as a PDF or ask us to print and bind it for you.",
+ wall:"Wall calendar",wallD:"A large photo and the month's calendar on every sheet, to hang on the wall.",wS1:"A4 and A3 formats",wS2:"12 photos, one per month",wS3:"Holidays and marked days",wallGo:"Design the wall one",
+ desk:"Desk calendar",deskD:"A cover with your own text and one sheet per month with its photo, to stand on your desk.",dS1:"20×20 and 23×10 cm formats",dS2:"Customisable cover + 12 photos",dS3:"Holidays and marked days",deskGo:"Design the desk one",
+ how:"How it works",s1t:"Choose your calendar",s1d:"Decide whether you want a wall or a desk calendar, and the format that suits you best.",s2t:"Make it yours",s2d:"Upload your photos, mark the dates that matter to you and pick the colour, typeface and language.",s3t:"Download it or order it",s3d:"Download the PDF or send it to us: we print and bind it.",
+ trustT:"Your photos stay yours",trustD:"The calendar is made on your device: photos are never uploaded to a server and no sign-up is needed. You only send them to us if you decide to order a print."}
 };
 let ui="ca";
 try{ui=localStorage.getItem("ui_lang")||JSON.parse(localStorage.getItem("calendari")||"{}").ui||ui}catch(e){}
