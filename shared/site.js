@@ -12,6 +12,9 @@ const SITE={
     // ["Instagram","https://www.instagram.com/el_teu_compte"],
     // ["600 000 000","tel:+34600000000"],
   ],
+  /* Adreça del servidor de comandes (el comanda.php del teu allotjament). Mentre estiga buida, el botó d'encàrrec
+     descarrega el PDF i obri el correu, com abans. Exemple: "https://exemple.com/comandes/comanda.php" */
+  orderUrl:"",
   logo:"",      // logo de l'encapçalament: nom del fitxer dins de shared/ (p. ex. "logo.png"); buit = no es mostra
   favicon:""    // icona de la pestanya: nom del fitxer dins de shared/ (p. ex. "favicon.png"); buit = la per defecte
 };
