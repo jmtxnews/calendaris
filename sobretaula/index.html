@@ -299,9 +299,9 @@ async function makePdf(){
   }
   return pdf;
 }
-async function exportPdf(thenMail){
+async function exportPdf(thenMail,skipCheck){
   const missing=S.photos.map((p,i)=>p?null:t("months")[i]).filter(Boolean);
-  if(missing.length&&!confirm(t("missing",missing.join(", "))))return;
+  if(!skipCheck&&missing.length&&!confirm(t("missing",missing.join(", "))))return;
   try{
     const pdf=await makePdf();pdf.save(`calendari-sobretaula-${S.year}.pdf`);status(t("pdfDone"));
     if(thenMail){
@@ -311,8 +311,12 @@ async function exportPdf(thenMail){
     }
   }catch(err){status(t("pdfFail"))}
 }
-$("pdf").onclick=()=>exportPdf(false);
-$("mail").onclick=()=>exportPdf(true);
+$("pdf").onclick=()=>{Order.track("pdf_download",{product:"sobretaula-"+S.fmt});exportPdf(false)};
+$("mail").onclick=()=>{
+  const missing=S.photos.map((p,i)=>p?null:t("months")[i]).filter(Boolean);
+  if(missing.length&&!confirm(t("missing",missing.join(", "))))return;
+  Order.open({product:"sobretaula-"+S.fmt,year:S.year,lang:S.ui,getPdf:async()=>(await makePdf()).output("blob"),fallback:()=>exportPdf(true,true)});
+};
 
 /* === SELECTOR D'IDIOMA DE LA WEB (banderes: UI_LANGS i FLAGS venen de shared/flags.js) === */
 function buildFlags(){
@@ -367,6 +371,7 @@ fetch(SITE.base+"festius.json").then(r=>r.ok?r.json():Promise.reject()).then(d=>
 tint();applyLang();
 </script>
 <script src="../shared/home.js"></script>
+<script src="../shared/order.js"></script>
 <script src="../shared/footer.js"></script>
 <script src="../shared/consent.js"></script>
 </body>
