@@ -51,6 +51,7 @@
   function status(s,p){$("status").textContent=s||"";$("prog").hidden=(p==null);if(p!=null)$("prog").value=p}
   function setBusy(b){busy=b;["send","cancel"].forEach(function(k){$(k).disabled=b})}
   function upload(fd){return new Promise(function(res,rej){
+    if(SITE.orderUrl==="prova"){setTimeout(function(){res({ok:true,id:"C-PROVA-000000"})},900);return}   /* mode de prova: no envia res */
     var x=new XMLHttpRequest();x.open("POST",SITE.orderUrl);x.timeout=300000;
     x.upload.onprogress=function(e){if(e.lengthComputable){var p=Math.round(e.loaded*100/e.total);status(L().sending+" "+p+" %",p)}};
     x.onload=function(){var j=null;try{j=JSON.parse(x.responseText)}catch(e){}if(x.status===200&&j&&j.ok)res(j);else rej({code:(j&&j.error)||("http"+x.status)})};
